@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demostrador lógico · Deducción natural · v6</title>
+<style>
+:root{color-scheme:light;--ink:#202438;--muted:#696d79;--paper:#f6f4ef;--surface:#fffefa;--edge:#ded9d0;--navy:#2e436c;--red:#a63d32;--green:#246247;--amber:#855e23;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:wait;opacity:.65}
+:focus-visible{outline:3px solid #7290c4;outline-offset:2px}
+.site-head{padding:20px clamp(18px,4vw,42px);background:var(--ink);color:white;border-bottom:4px solid var(--red)}
+.site-head h1{font-family:var(--serif);font-size:clamp(1.45rem,2.4vw,2.1rem);font-weight:600;margin:0;letter-spacing:.01em}
+.site-head p{margin:4px 0 0;color:#d4d8e3;font-size:.82rem;letter-spacing:.06em}
+.main{max-width:1500px;min-height:calc(100vh - 92px);margin:auto;display:grid;grid-template-columns:minmax(330px,43%) minmax(0,57%)}
+.controls,.results{padding:clamp(18px,2.5vw,34px)}
+.controls{border-right:1px solid var(--edge)}
+.results{min-width:0}
+.section-title{font-size:.77rem;text-transform:uppercase;letter-spacing:.11em;color:var(--navy);font-weight:800;margin:0 0 9px}
+.explain{color:#525667;line-height:1.65;margin:0 0 20px;font-size:.91rem}
+.form-section{margin-bottom:22px}
+.premise-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.premise-num{width:25px;flex:none;text-align:right;color:var(--muted);font-family:var(--mono);font-size:.85rem}
+.logic-input{width:100%;min-width:0;padding:11px 12px;color:var(--ink);background:var(--surface);border:1.5px solid #bcb8b1;border-radius:6px;font-family:var(--mono);font-size:1rem;transition:border-color .15s}
+.logic-input:focus{border-color:var(--navy);outline:2px solid #bdcbe4;outline-offset:0}
+.conclusion-input{border-color:#6479a0;background:#f7f9ff}
+.remove-btn{border:0;background:transparent;color:#7c7774;font-size:1.4rem;padding:1px 8px;line-height:1.2;border-radius:5px}
+.remove-btn:hover{color:var(--red);background:#f2e6e3}
+.secondary-btn{border:1px solid #b9b7af;background:transparent;color:var(--navy);padding:8px 12px;border-radius:6px;font-size:.83rem;font-weight:600}
+.secondary-btn:hover{background:#eaece9}
+.conclusion-row{display:flex;align-items:center;gap:10px}
+.turnstile{width:25px;flex:none;text-align:right;color:var(--navy);font-size:1.25rem}
+.keyboard{display:flex;flex-wrap:wrap;gap:6px}
+.key{min-width:37px;padding:7px 10px;border:1px solid #bac3d1;color:var(--navy);border-radius:5px;background:#f4f6fa;font-family:var(--mono);font-size:.98rem;font-weight:600}
+.key:hover{background:#e2e8f2}
+.keyboard-description{font-size:.76rem;color:var(--muted);margin:9px 0 0;line-height:1.6}
+#fieldInfo{margin:0 0 9px;color:var(--muted);font-size:.76rem;min-height:1.15em}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.primary-btn{border:0;background:var(--red);color:white;border-radius:6px;padding:12px 22px;min-height:46px;font-size:.85rem;letter-spacing:.07em;font-weight:750;flex:1;min-width:170px}
+.primary-btn:hover{background:#8e3027}
+.examples{margin-top:24px;padding-top:18px;border-top:1px solid var(--edge)}
+.examples label{display:block;color:var(--navy);font-size:.77rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.examples select{background:var(--surface);color:var(--ink);padding:10px 12px;border:1px solid #b9b7af;border-radius:6px;width:100%}
+.small-note{font-size:.79rem;color:var(--muted);margin:12px 0 0;line-height:1.55}
+.results-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+.results-head h2{margin:0;font-family:var(--serif);font-size:1.4rem;font-weight:600}
+.empty-state{border:1px dashed #c6c1b7;border-radius:8px;padding:58px 22px;text-align:center;color:var(--muted);background:#faf9f5}
+.empty-state .symbol{font:3rem var(--serif);opacity:.3;margin-bottom:8px}
+.empty-state p{font-size:.89rem;max-width:390px;margin:auto}
+.result-box{border:1px solid var(--edge);background:var(--surface);border-radius:8px;padding:18px 20px;margin-bottom:16px}
+.status{display:flex;gap:10px;align-items:start;margin-bottom:12px}
+.status-mark{font-weight:800;font-size:1.15rem;line-height:1.2}
+.status.valid{color:var(--green)}.status.invalid{color:var(--red)}.status.partial{color:var(--amber)}.status.error{color:var(--red)}
+.status strong{font-size:.99rem}
+.status-detail{font-size:.87rem;color:#555b65;margin:3px 0 0}
+.proof-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.proof-heading h3{margin:0;color:var(--navy);font-size:.78rem;text-transform:uppercase;letter-spacing:.09em}
+.proof-scroll{overflow-x:auto;padding:3px 0 8px}
+.proof{font-family:var(--mono);font-size:.83rem;line-height:1.55;min-width:420px}
+.proof-line{display:grid;grid-template-columns:36px minmax(210px,1fr) minmax(118px,.72fr);gap:12px;align-items:baseline;padding:5px 2px;border-bottom:1px solid #f0eee8}
+.proof-num{color:#74717b;text-align:right;font-variant-numeric:tabular-nums}
+.proof-body{white-space:pre;tab-size:2}
+.proof-just{color:var(--green);font-size:.8rem;overflow-wrap:anywhere}
+.proof-line.final{background:#eff3fa;border-radius:3px}
+.proof-line.final .proof-body{font-weight:700;color:var(--navy)}
+.proof-line.assumption .proof-body{color:#70492c}
+.proof-line.contradiction .proof-body{color:#8a3a31;font-weight:650}
+.proof-close{padding:0 0 2px 36px;color:#999088;font-family:var(--mono);height:14px;white-space:pre}
+.proof-separator{border-top:2px solid #d6d4d0;margin:8px 0}
+.counterexample{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.assignment{border:1px solid #d1d5df;border-radius:5px;padding:7px 12px;background:#f5f7fb;font-family:var(--mono);font-weight:600}
+.assignment b{color:var(--navy)}
+.note{font-size:.83rem;color:#555b65;margin:8px 0 0;line-height:1.65}
+.rule-list{font-size:.86rem;line-height:1.8;color:#4b5162}
+details.help{border-top:1px solid var(--edge);padding-top:14px;margin-top:20px}
+details.help summary{color:var(--navy);cursor:pointer;font-size:.83rem;font-weight:700}
+details.help p{font-size:.82rem;color:var(--muted);line-height:1.6}
+.error-detail{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy-btn{padding:6px 10px}
+@media(max-width:820px){.main{display:block}.controls{border-right:0;border-bottom:2px solid var(--edge)}.results{min-height:270px}.proof{font-size:.79rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="site-head"><h1>Demostrador lógico</h1><p>DEDUCCIÓN CON REGLAS DE INFERENCIA · BACHILLERATO</p></header>
+<main class="main">
+<section class="controls" aria-label="Datos del argumento">
+  <p class="explain">Escribe las premisas y la conclusión. El programa examina la validez del argumento y, cuando encuentra una demostración, muestra las reglas aplicadas y las suposiciones auxiliares.</p>
+  <div class="form-section">
+    <h2 class="section-title">Premisas</h2>
+    <div id="premisesArea"></div>
+    <button type="button" class="secondary-btn" id="addPremiseBtn">+ Añadir premisa</button>
+    <p class="small-note">Puedes dejar las premisas vacías para demostrar una tautología.</p>
+  </div>
+  <div class="form-section">
+    <label class="section-title" for="conclusionInput" style="display:block">Conclusión que se quiere demostrar</label>
+    <div class="conclusion-row"><span class="turnstile" aria-hidden="true">⊢</span><input type="text" id="conclusionInput" class="logic-input conclusion-input" placeholder="P → Q" spellcheck="false" autocomplete="off" aria-label="Conclusión"></div>
+  </div>
+  <div class="form-section">
+    <h2 class="section-title">Teclado lógico</h2>
+    <div id="fieldInfo" aria-live="polite">Selecciona un campo para insertar símbolos.</div>
+    <div class="keyboard" aria-label="Símbolos lógicos">
+      <button type="button" class="key" data-sym="¬" aria-label="Negación">¬</button>
+      <button type="button" class="key" data-sym="∧" aria-label="Conjunción">∧</button>
+      <button type="button" class="key" data-sym="∨" aria-label="Disyunción">∨</button>
+      <button type="button" class="key" data-sym="→" aria-label="Condicional">→</button>
+      <button type="button" class="key" data-sym="↔" aria-label="Bicondicional">↔</button>
+      <button type="button" class="key" data-sym="(">(</button>
+      <button type="button" class="key" data-sym=")">)</button>
+      <button type="button" class="key" data-sym="P">P</button>
+      <button type="button" class="key" data-sym="Q">Q</button>
+      <button type="button" class="key" data-sym="R">R</button>
+      <button type="button" class="key" data-sym="S">S</button>
+      <button type="button" class="key" data-sym="T">T</button>
+    </div>
+    <p class="keyboard-description">Atajos: ~ o ! para ¬; &amp; para ∧; | o v para ∨; -&gt; para →; &lt;-&gt; o &lt;&gt; para ↔. Variables admitidas: P, Q, R, S, T. Prioridad: ¬, ∧, ∨, →, ↔.</p>
+  </div>
+  <div class="action-row">
+    <button type="button" class="primary-btn" id="solveBtn">DEMOSTRAR ⊢</button>
+    <button type="button" class="secondary-btn" id="clearBtn">Limpiar</button>
+  </div>
+  <div class="examples">
+    <label for="exampleSelect">Cargar un ejemplo</label>
+    <select id="exampleSelect">
+      <option value="">Seleccionar…</option>
+      <option value="mp">Modus ponens</option>
+      <option value="hs">Silogismo hipotético</option>
+      <option value="bic">Bicondicional</option>
+      <option value="cases">Demostración por casos</option>
+      <option value="contrapos">Contraposición</option>
+      <option value="negintro">Introducción de la negación</option>
+      <option value="taut">Tautología sin premisas</option>
+      <option value="invalid">Argumento inválido</option>
+      <option value="peirce">Ley de Peirce</option>
+    </select>
+  </div>
+</section>
+<section class="results" aria-label="Resultados">
+  <div class="results-head"><h2>Resultado</h2><span id="calculationInfo" class="small-note" aria-live="polite"></span></div>
+  <div id="proofPanel" aria-live="polite" aria-atomic="true"><div class="empty-state"><div class="symbol">⊢</div><p>Introduce un argumento y pulsa «Demostrar». Se comprobará su validez y se intentará construir una prueba paso a paso.</p></div></div>
+  <details class="help"><summary>Reglas de inferencia y convenciones</summary>
+    <p>Las premisas son datos iniciales. Una <strong>suposición</strong> abre una subdemostración; al cerrarla se puede introducir un condicional, introducir una negación o aplicar reducción al absurdo. Las referencias «2–5» señalan el bloque de líneas 2 a 5.</p>
+    <div class="rule-list"><strong>→E</strong> (modus ponens); <strong>MT</strong> (modus tollens); <strong>SD</strong> (silogismo disyuntivo); <strong>∧I / ∧E</strong> (conjunción); <strong>∨I / ∨E</strong> (disyunción); <strong>↔I / ↔E</strong> (bicondicional); <strong>¬I</strong> (introducción de negación); <strong>¬¬I / ¬¬E</strong> (doble negación); <strong>DM</strong> (leyes de De Morgan); <strong>⊥I / ⊥E</strong> (contradicción); <strong>RAA</strong> (reducción al absurdo); <strong>TE</strong> (tercio excluido); <strong>Reit.</strong> (reiteración).</div>
+    <p>En la introducción de la negación (¬I) y la reducción al absurdo (RAA), cuando la contradicción procede directamente de una fórmula A y de su negación ¬A, se hace explícita como A ∧ ¬A, con las dos líneas citadas. El símbolo ⊥ se conserva cuando una inferencia lo requiere como resultado formal de contradicción. La comprobación semántica usa todas las combinaciones de valores de verdad de las variables presentes y es independiente del buscador de pruebas. Una prueba no encontrada no implica invalidez.</p>
+  </details>
+</section>
+</main>
+<script>
+'use strict';
+
+// ========== 1. FÓRMULAS Y ANALIZADOR (sin eval ni código dinámico) ==========
+const BOT = Object.freeze({op:'⊥'});
+const atom = v => ({op:'V',v});
+const not = a => ({op:'¬',a});
+const bin = (op,l,r) => ({op,l,r});
+const imp = (l,r) => bin('→',l,r);
+const and = (l,r) => bin('∧',l,r);
+const or = (l,r) => bin('∨',l,r);
+const PREC = {'↔':1,'→':2,'∨':3,'∧':4,'¬':5,'V':6,'⊥':6};
+
+function normalizeInput(s){
+  return s.replace(/<->|<=>|<>|⇔/g,'↔')
+          .replace(/->|=>|⇒|>/g,'→')
+          .replace(/[~!]/g,'¬').replace(/[&^]/g,'∧')
+          .replace(/\bv\b/gi,'∨').replace(/\|/g,'∨').replace(/\s+/g,'');
+}
+function tokenize(s){
+  const out=[];
+  for(let i=0;i<s.length;i++){
+    const c=s[i];
+    if(/[PQRSTpqrst]/.test(c)) out.push({t:'V',v:c.toUpperCase(),pos:i+1});
+    else if('¬∧∨→↔()'.includes(c))out.push({t:c,pos:i+1});
+    else throw new Error(`Símbolo desconocido «${c}» (posición ${i+1}).`);
+  }
+  return out;
+}
+function parseF(input){
+  const s=normalizeInput(input.trim());
+  if(!s)throw new Error('La fórmula está vacía.');
+  if(s.length>250)throw new Error('La fórmula supera el límite de 250 caracteres.');
+  const ts=tokenize(s);let i=0;
+  const peek=()=>ts[i]?.t;
+  function take(t){if(peek()!==t)throw new Error(`Sintaxis incorrecta cerca de la posición ${ts[i]?.pos??s.length+1}: se esperaba «${t}».`);return ts[i++];}
+  function primary(){
+    if(peek()==='V')return atom(take('V').v);
+    if(peek()==='('){take('(');const f=bic();take(')');return f;}
+    if(peek()==='¬'){take('¬');return not(primary());}
+    throw new Error(`Se esperaba una variable, una negación o un paréntesis en la posición ${ts[i]?.pos??s.length+1}.`);
+  }
+  function conjunction(){let l=primary();while(peek()==='∧'){take('∧');l=and(l,primary());}return l;}
+  function disjunction(){let l=conjunction();while(peek()==='∨'){take('∨');l=or(l,conjunction());}return l;}
+  function conditional(){let l=disjunction();if(peek()==='→'){take('→');l=imp(l,conditional());}return l;}
+  function bic(){let l=conditional();while(peek()==='↔'){take('↔');l=bin('↔',l,conditional());}return l;}
+  const result=bic();
+  if(i!==ts.length)throw new Error(`Caracteres sobrantes desde la posición ${ts[i].pos}.`);
+  return result;
+}
+function key(f){
+  if(f.op==='V')return `V${f.v}`;
+  if(f.op==='⊥')return 'BOT';
+  if(f.op==='¬')return `N(${key(f.a)})`;
+  return `${f.op}(${key(f.l)},${key(f.r)})`;
+}
+const eq=(a,b)=>!!a&&!!b&&key(a)===key(b);
+function fmt(f,parent=null,side=''){
+  if(f.op==='V')return f.v;
+  if(f.op==='⊥')return '⊥';
+  let s;
+  if(f.op==='¬')s='¬'+fmt(f.a,'¬','r');
+  else s=fmt(f.l,f.op,'l')+' '+f.op+' '+fmt(f.r,f.op,'r');
+  if(!parent)return s;
+  const p=PREC[parent],c=PREC[f.op];
+  // La impresión preserva exactamente el árbol, también en operaciones asociativas.
+  const wrap=c<p || (c===p && parent!=='¬' && ((parent==='→'&&side==='l')||(parent!=='→'&&side==='r')));
+  return wrap?'('+s+')':s;
+}
+function varsIn(formulas){
+  const set=new Set();
+  function visit(f){if(f.op==='V')set.add(f.v);else if(f.op==='¬')visit(f.a);else if(f.op!=='⊥'){visit(f.l);visit(f.r);}}
+  formulas.forEach(visit);return [...set].sort();
+}
+function evalF(f,values){
+  switch(f.op){
+    case 'V':return values[f.v];case '⊥':return false;
+    case '¬':return !evalF(f.a,values);
+    case '∧':return evalF(f.l,values)&&evalF(f.r,values);
+    case '∨':return evalF(f.l,values)||evalF(f.r,values);
+    case '→':return !evalF(f.l,values)||evalF(f.r,values);
+    case '↔':return evalF(f.l,values)===evalF(f.r,values);
+  }
+  throw new Error('Operador desconocido en evaluación.');
+}
+function semantic(premises,goal){
+  const vars=varsIn([...premises,goal]);
+  for(let mask=0;mask<(1<<vars.length);mask++){
+    const values={};vars.forEach((v,i)=>{values[v]=!!(mask&(1<<i));});
+    if(premises.every(f=>evalF(f,values))&&!evalF(goal,values))
+      return {valid:false,vars,values,count:1<<vars.length};
+  }
+  return {valid:true,vars,count:1<<vars.length};
+}
+
+// ========== 2. OBJETOS DE PRUEBA, INDEPENDIENTES DEL RENDERIZADO ==========
+let assumptionSerial=0;
+const freshAssumption=f=>({id:++assumptionSerial,formula:f});
+const premise=(f,index)=>({kind:'premise',formula:f,index});
+const assumed=a=>({kind:'assume',formula:a.formula,assumption:a});
+const rule=(name,formula,...parents)=>({kind:'rule',name,formula,parents});
+const box=(name,formula,assumption,body)=>({kind:'box',name,formula,assumption,body});
+const cases=(formula,disjunction,a,bodyA,b,bodyB)=>({kind:'cases',formula,disjunction,branches:[{assumption:a,body:bodyA},{assumption:b,body:bodyB}]});
+const positiveNegPair=(a,b)=>eq(a.formula,not(b.formula))||eq(b.formula,not(a.formula));
+// Una contradicción explícita es una conjunción de una fórmula y su negación.
+const explicitContradiction=f=>f.op==='∧' && (eq(f.l,not(f.r))||eq(f.r,not(f.l)));
+const isContradiction=f=>f.op==='⊥'||explicitContradiction(f);
+
+class SearchBudget{
+  constructor(){this.calls=0;this.closureSteps=0;this.exhausted=false;this.maxCalls=1400;this.maxClosureSteps=26000;}
+  tick(){this.calls++;if(this.calls>this.maxCalls){this.exhausted=true;return false;}return true;}
+}
+function contextProofs(premises,assumptions){
+  return [...premises.map((f,i)=>premise(f,i)),...assumptions.map(assumed)];
+}
+function closure(initial,budget){
+  const facts=[];const byKey=new Map();let at=0;
+  function add(node){
+    if(facts.length>=160)return false;
+    const k=key(node.formula);if(byKey.has(k))return false;
+    byKey.set(k,node);facts.push(node);return true;
+  }
+  initial.forEach(add);
+  const direct=(name,f,...parts)=>add(rule(name,f,...parts));
+  function pair(a,b){
+    const af=a.formula,bf=b.formula;
+    if(af.op==='→'&&eq(af.l,bf))direct('→E',af.r,a,b);
+    if(af.op==='→'&&eq(not(af.r),bf))direct('MT',not(af.l),a,b);
+    if(af.op==='∨'){
+      if(eq(not(af.l),bf))direct('SD',af.r,a,b);
+      if(eq(not(af.r),bf))direct('SD',af.l,a,b);
+    }
+    if(eq(af,not(bf)))direct('⊥I',BOT,a,b);
+  }
+  while(at<facts.length){
+    if(++budget.closureSteps>budget.maxClosureSteps){budget.exhausted=true;break;}
+    const a=facts[at++],f=a.formula;
+    if(f.op==='∧'){
+      direct('∧E₁',f.l,a);direct('∧E₂',f.r,a);
+      if(f.l.op==='¬'&&f.r.op==='¬')direct('DM',not(or(f.l.a,f.r.a)),a);
+    }
+    if(f.op==='¬'){
+      if(f.a.op==='¬')direct('¬¬E',f.a.a,a);
+      if(f.a.op==='∧')direct('DM',or(not(f.a.l),not(f.a.r)),a);
+      if(f.a.op==='∨')direct('DM',and(not(f.a.l),not(f.a.r)),a);
+    }
+    if(f.op==='∨'&&f.l.op==='¬'&&f.r.op==='¬')direct('DM',not(and(f.l.a,f.r.a)),a);
+    if(f.op==='↔'){
+      direct('↔E₁',imp(f.l,f.r),a);direct('↔E₂',imp(f.r,f.l),a);
+    }
+    const others=facts.slice(0,at); // pares una vez; se comprueban ambos órdenes
+    for(const b of others){pair(a,b);pair(b,a);}
+    if(facts.length>=160)break;
+  }
+  return {facts,byKey,get(f){return byKey.get(key(f))||null;}};
+}
+
+function findProof(premises,goal){
+  assumptionSerial=0;
+  const budget=new SearchBudget();
+  const rootVars=varsIn([...premises,goal]);
+  const history=new Set();
+  function entails(assumptions,target){
+    return semantic([...premises,...assumptions.map(a=>a.formula)],target).valid;
+  }
+  function prove(target,assumptions=[],depth=0,excludedMiddle=0){
+    if(depth>21||!budget.tick())return null;
+    if(!entails(assumptions,target))return null;
+    const stateKey=key(target)+'@'+assumptions.map(a=>key(a.formula)).sort().join(';');
+    if(history.has(stateKey))return null;
+    history.add(stateKey);
+    try{
+      const cl=closure(contextProofs(premises,assumptions),budget);
+      const found=cl.get(target);
+      if(found)return found;
+      const contradiction=cl.get(BOT);
+      if(contradiction&&target.op!=='⊥')return rule('⊥E',target,contradiction);
+
+      // Reglas de introducción: sirven también para metas complejas.
+      if(target.op==='∧'){
+        const a=prove(target.l,assumptions,depth+1,excludedMiddle);
+        if(a){const b=prove(target.r,assumptions,depth+1,excludedMiddle);if(b)return rule('∧I',target,a,b);}
+      }
+      if(target.op==='∨'){
+        const a=prove(target.l,assumptions,depth+1,excludedMiddle);
+        if(a)return rule('∨I₁',target,a);
+        const b=prove(target.r,assumptions,depth+1,excludedMiddle);
+        if(b)return rule('∨I₂',target,b);
+      }
+      if(target.op==='→'){
+        const a=freshAssumption(target.l);
+        const derived=prove(target.r,[...assumptions,a],depth+1,excludedMiddle);
+        if(derived)return box('→I',target,a,derived);
+      }
+      if(target.op==='¬'){
+        const a=freshAssumption(target.a);
+        const derived=prove(BOT,[...assumptions,a],depth+1,excludedMiddle);
+        if(derived)return box('¬I',target,a,derived);
+      }
+      if(target.op==='↔'){
+        const left=prove(imp(target.l,target.r),assumptions,depth+1,excludedMiddle);
+        if(left){
+          const right=prove(imp(target.r,target.l),assumptions,depth+1,excludedMiddle);
+          if(right)return rule('↔I',target,left,right);
+        }
+      }
+      if(target.op==='¬'&&target.a.op==='¬'){
+        const inner=prove(target.a.a,assumptions,depth+1,excludedMiddle);
+        if(inner)return rule('¬¬I',target,inner);
+      }
+
+      // Búsqueda hacia atrás a partir de implicaciones ya disponibles.
+      for(const fact of cl.facts){
+        const f=fact.formula;
+        if(f.op==='→'&&eq(f.r,target)){
+          const a=prove(f.l,assumptions,depth+1,excludedMiddle);
+          if(a)return rule('→E',target,fact,a);
+        }
+        if(target.op==='⊥'&&f.op==='¬'){
+          const a=prove(f.a,assumptions,depth+1,excludedMiddle);
+          if(a)return rule('⊥I',BOT,fact,a);
+        }
+      }
+
+      // Eliminación general de disyunción, con dos bloques independientes.
+      // Prioriza disyunciones relevantes para la meta y evita volver a separar
+      // una disyunción cuyo miembro ya está fijado en el contexto actual.
+      const relevant=new Set(varsIn([target]));
+      for(let pass=0;pass<3;pass++){
+        for(const fact of cl.facts){
+          const f=fact.formula;
+          if(f.op==='→'&&varsIn([f.r]).some(v=>relevant.has(v)))
+            varsIn([f.l]).forEach(v=>relevant.add(v));
+        }
+      }
+      const disjunctions=cl.facts.filter(p=>p.formula.op==='∨')
+        .filter(d=>!cl.get(d.formula.l)&&!cl.get(d.formula.r))
+        .sort((a,b)=>{
+          const score=d=>varsIn([d.formula]).filter(v=>relevant.has(v)).length;
+          return score(b)-score(a);
+        });
+      for(const d of disjunctions.slice(0,12)){
+        const a=freshAssumption(d.formula.l),b=freshAssumption(d.formula.r);
+        const la=[...assumptions,a],lb=[...assumptions,b];
+        if(!entails(la,target)||!entails(lb,target))continue;
+        const pa=prove(target,la,depth+1,excludedMiddle);
+        if(!pa)continue;
+        const pb=prove(target,lb,depth+1,excludedMiddle);
+        if(pb)return cases(target,d,a,pa,b,pb);
+      }
+
+      // RAA: antes de introducir un tercio excluido que quizá no haga falta.
+      if(target.op!=='⊥'&&target.op!=='¬'){
+        const a=freshAssumption(not(target));
+        const c=prove(BOT,[...assumptions,a],depth+1,excludedMiddle);
+        if(c)return box('RAA',target,a,c);
+      }
+
+      // Último recurso clásico: dividir por una variable P ∨ ¬P.
+      // Solo se hace para metas semánticamente válidas y con presupuesto acotado.
+      if(excludedMiddle<rootVars.length&&depth<16){
+        const already=new Set();
+        for(const a of assumptions){
+          if(a.formula.op==='V')already.add(a.formula.v);
+          if(a.formula.op==='¬'&&a.formula.a.op==='V')already.add(a.formula.a.v);
+        }
+        const targetVars=varsIn([target]);
+        const order=[...new Set([...targetVars,...rootVars])];
+        for(const v of order){
+          if(already.has(v))continue;
+          const vForm=atom(v),negV=not(vForm);
+          if(entails(assumptions,vForm)||entails(assumptions,negV))continue;
+          const d=rule('TE',or(vForm,negV));
+          const a=freshAssumption(vForm),b=freshAssumption(negV);
+          const pa=prove(target,[...assumptions,a],depth+1,excludedMiddle+1);
+          if(!pa)continue;
+          const pb=prove(target,[...assumptions,b],depth+1,excludedMiddle+1);
+          if(pb)return cases(target,d,a,pa,b,pb);
+        }
+      }
+      return null;
+    }finally{history.delete(stateKey);}
+  }
+  return {proof:prove(goal),budget};
+}
+
+// ========== 3. VERIFICADOR DE REGLAS Y ESTRUCTURA DE PRUEBA ==========
+function validRule(name,target,parts){
+  const a=parts[0],b=parts[1];
+  switch(name){
+    case 'Reit.':return parts.length===1&&eq(target,a);
+    case 'TE':return parts.length===0&&target.op==='∨'&&eq(target.r,not(target.l));
+    case '→E':return parts.length===2&&a.op==='→'&&eq(a.l,b)&&eq(target,a.r);
+    case 'MT':return parts.length===2&&a.op==='→'&&eq(b,not(a.r))&&eq(target,not(a.l));
+    case 'SD':return parts.length===2&&a.op==='∨'&&
+      ((eq(b,not(a.l))&&eq(target,a.r))||(eq(b,not(a.r))&&eq(target,a.l)));
+    case '∧E₁':return parts.length===1&&a.op==='∧'&&eq(target,a.l);
+    case '∧E₂':return parts.length===1&&a.op==='∧'&&eq(target,a.r);
+    case '∧I':return parts.length===2&&target.op==='∧'&&eq(target.l,a)&&eq(target.r,b);
+    case '∨I₁':return parts.length===1&&target.op==='∨'&&eq(target.l,a);
+    case '∨I₂':return parts.length===1&&target.op==='∨'&&eq(target.r,a);
+    case '↔E₁':return parts.length===1&&a.op==='↔'&&eq(target,imp(a.l,a.r));
+    case '↔E₂':return parts.length===1&&a.op==='↔'&&eq(target,imp(a.r,a.l));
+    case '↔I':return parts.length===2&&target.op==='↔'&&eq(a,imp(target.l,target.r))&&eq(b,imp(target.r,target.l));
+    case '¬¬E':return parts.length===1&&a.op==='¬'&&a.a.op==='¬'&&eq(target,a.a.a);
+    case '¬¬I':return parts.length===1&&eq(target,not(not(a)));
+    case '⊥I':return parts.length===2&&target.op==='⊥'&&
+      (eq(a,not(b))||eq(b,not(a)));
+    case '⊥E':return parts.length===1&&a.op==='⊥';
+    case 'DM':{
+      if(parts.length!==1)return false;
+      if(a.op==='¬'&&a.a.op==='∧'&&eq(target,or(not(a.a.l),not(a.a.r))))return true;
+      if(a.op==='¬'&&a.a.op==='∨'&&eq(target,and(not(a.a.l),not(a.a.r))))return true;
+      if(a.op==='∧'&&a.l.op==='¬'&&a.r.op==='¬'&&eq(target,not(or(a.l.a,a.r.a))))return true;
+      return a.op==='∨'&&a.l.op==='¬'&&a.r.op==='¬'&&eq(target,not(and(a.l.a,a.r.a)));
+    }
+    default:return false;
+  }
+}
+function validDischarge(name,target,hypothesis,ending){
+  if(name==='→I')return target.op==='→'&&eq(target.l,hypothesis)&&eq(target.r,ending);
+  if(name==='¬I')return target.op==='¬'&&eq(target.a,hypothesis)&&isContradiction(ending);
+  if(name==='RAA')return eq(hypothesis,not(target))&&isContradiction(ending);
+  return false;
+}
+function verifyTree(root,premises,goal){
+  const active=new Set();let visited=0;
+  function walk(node){
+    if(!node||!node.formula||++visited>2000)throw new Error('Árbol de prueba excesivo o incompleto.');
+    if(node.kind==='premise'){
+      if(!eq(node.formula,premises[node.index]))throw new Error('Premisa incorrecta en la prueba.');
+    }else if(node.kind==='assume'){
+      if(!active.has(node.assumption.id)||!eq(node.formula,node.assumption.formula))
+        throw new Error('Una suposición se utiliza fuera de su ámbito.');
+    }else if(node.kind==='rule'){
+      node.parents.forEach(walk);
+      if(!validRule(node.name,node.formula,node.parents.map(p=>p.formula)))
+        throw new Error(`Aplicación incorrecta de ${node.name}.`);
+    }else if(node.kind==='box'){
+      if(active.has(node.assumption.id))throw new Error('Suposición repetida.');
+      active.add(node.assumption.id);walk(node.body);active.delete(node.assumption.id);
+      if(!validDischarge(node.name,node.formula,node.assumption.formula,node.body.formula))
+        throw new Error(`Descarga incorrecta de ${node.name}.`);
+    }else if(node.kind==='cases'){
+      walk(node.disjunction);
+      const f=node.disjunction.formula;
+      if(f.op!=='∨'||node.branches.length!==2)throw new Error('La eliminación de ∨ requiere una disyunción.');
+      for(let i=0;i<2;i++){
+        const br=node.branches[i];
+        if(!eq(br.assumption.formula,i===0?f.l:f.r))throw new Error('Suposición incorrecta en un caso.');
+        active.add(br.assumption.id);walk(br.body);active.delete(br.assumption.id);
+        if(!eq(br.body.formula,node.formula))throw new Error('Los dos casos deben dar la misma conclusión.');
+      }
+    }else throw new Error('Nodo de demostración desconocido.');
+  }
+  walk(root);
+  if(!eq(root.formula,goal))throw new Error('La conclusión de la prueba es distinta de la solicitada.');
+}
+
+// ========== 4. LINEALIZACIÓN CON ÁMBITOS EXPLÍCITOS ==========
+function linearize(root,premises){
+  const lines=[];let next=0,boxSerial=0;
+  const rootScope={parent:null,path:[],cache:new Map(),assumptions:new Map()};
+  for(let i=0;i<premises.length;i++){
+    lines.push({kind:'premise',num:++next,formula:premises[i],scope:[],index:i});
+  }
+  function addLine(kind,formula,scope,name='',refs=[],extra={}){
+    const line={kind,num:++next,formula,scope:[...scope.path],name,refs,...extra};
+    lines.push(line);return line.num;
+  }
+  function prior(node,scope){
+    for(let s=scope;s;s=s.parent){if(s.cache.has(node))return s.cache.get(node);}return null;
+  }
+  function findAssumption(id,scope){
+    for(let s=scope;s;s=s.parent){if(s.assumptions.has(id))return s.assumptions.get(id);}return null;
+  }
+  function startBox(assumption,parent){
+    const boxId='B'+(++boxSerial);
+    const scope={parent,path:[...parent.path,boxId],cache:new Map(),assumptions:new Map()};
+    const start=addLine('assumption',assumption.formula,scope,'Sup.',[],{boxId});
+    scope.assumptions.set(assumption.id,start);
+    return {scope,start,boxId};
+  }
+  function finishBox(startInfo,bodyProof,closingRule){
+    // Mostrar A ∧ ¬A en lugar de ⊥ al cerrar por ¬I/RAA, siempre que
+    // la contradicción se obtenga directamente de A y ¬A.
+    let end=emit(bodyProof,startInfo.scope,closingRule==='¬I'||closingRule==='RAA');
+    const line=lines.find(x=>x.num===end);
+    if(!line)throw new Error('Línea final de subdemostración inexistente.');
+    if(line.scope.length!==startInfo.scope.path.length||line.scope.some((v,i)=>v!==startInfo.scope.path[i]))
+      end=addLine('derived',bodyProof.formula,startInfo.scope,'Reit.',[end]);
+    lines.push({kind:'close',boxId:startInfo.boxId,start:startInfo.start,end,scope:[...startInfo.scope.path]});
+    return [startInfo.start,end];
+  }
+  function emit(node,scope,explainContradiction=false){
+    // Solo en la última línea del bloque: el motor deduce ⊥, pero la
+    // representación didáctica muestra las dos fórmulas incompatibles.
+    // Se genera una ∧I real y verificada, no una sustitución de texto.
+    if(explainContradiction && node.kind==='rule' && node.name==='⊥I' &&
+       node.parents.length===2 && positiveNegPair(node.parents[0],node.parents[1])){
+      const [a,b]=node.parents;
+      const positive=a.formula.op==='¬'&&eq(a.formula.a,b.formula)?b:a;
+      const negative=positive===a?b:a;
+      const rPos=emit(positive,scope),rNeg=emit(negative,scope);
+      return addLine('derived',and(positive.formula,negative.formula),scope,'∧I',[rPos,rNeg]);
+    }
+    if(node.kind==='premise')return node.index+1;
+    if(node.kind==='assume'){
+      const id=findAssumption(node.assumption.id,scope);
+      if(id===null)throw new Error('Suposición no abierta al presentar la prueba.');
+      return id;
+    }
+    const cache=prior(node,scope);
+    if(cache!==null)return cache;
+    let num;
+    if(node.kind==='rule'){
+      const refs=node.parents.map(n=>emit(n,scope));
+      num=addLine('derived',node.formula,scope,node.name,refs);
+    }else if(node.kind==='box'){
+      const started=startBox(node.assumption,scope);
+      const [from,to]=finishBox(started,node.body,node.name);
+      num=addLine('derived',node.formula,scope,node.name,[[from,to]]);
+    }else if(node.kind==='cases'){
+      const disjLine=emit(node.disjunction,scope);
+      const infoA=startBox(node.branches[0].assumption,scope);
+      const rangeA=finishBox(infoA,node.branches[0].body,null);
+      const infoB=startBox(node.branches[1].assumption,scope);
+      const rangeB=finishBox(infoB,node.branches[1].body,null);
+      num=addLine('derived',node.formula,scope,'∨E',[disjLine,rangeA,rangeB]);
+    }else throw new Error('Tipo de nodo desconocido en la presentación.');
+    scope.cache.set(node,num);return num;
+  }
+  let last=emit(root,rootScope);
+  // La conclusión siempre se presenta como última línea, incluso si coincide con una premisa anterior.
+  if(last!==next)last=addLine('derived',root.formula,rootScope,'Reit.',[last]);
+  return {lines,last};
+}
+function prefixScope(a,b){return a.length<=b.length&&a.every((v,i)=>v===b[i]);}
+function verifyLines(output,premises,goal){
+  const {lines,last}=output;const numbered=new Map(),blocks=new Map(),active=[];
+  let count=0;
+  for(const ln of lines){
+    if(ln.kind==='close'){
+      const id=active[active.length-1];
+      if(id!==ln.boxId)throw new Error('Cierre de ámbito incorrecto.');
+      const start=numbered.get(ln.start),end=numbered.get(ln.end);
+      if(!start||!end||start.kind!=='assumption'||start.boxId!==id||
+         end.num<start.num||end.scope.join('/')!==active.join('/'))
+        throw new Error('Intervalo de subdemostración incorrecto.');
+      blocks.set(ln.start,{start:ln.start,end:ln.end,parent:active.slice(0,-1),hyp:start.formula,ending:end.formula});
+      active.pop();continue;
+    }
+    if(ln.kind==='assumption')active.push(ln.boxId);
+    if(ln.num!==++count||ln.scope.join('/')!==active.join('/'))
+      throw new Error('Numeración o ámbito incorrecto.');
+    if(ln.kind==='premise'){
+      if(ln.index!==count-1||!eq(ln.formula,premises[ln.index])||ln.scope.length)throw new Error('Premisa mal numerada.');
+    }else if(ln.kind==='derived'){
+      const refs=ln.refs.filter(Number.isInteger);
+      for(const ref of refs){
+        const source=numbered.get(ref);
+        if(!source||ref>=ln.num||!prefixScope(source.scope,ln.scope))
+          throw new Error(`La referencia ${ref} no está disponible en la línea ${ln.num}.`);
+      }
+      if(['→I','¬I','RAA'].includes(ln.name)){
+        if(ln.refs.length!==1||!Array.isArray(ln.refs[0]))throw new Error('Intervalo incorrecto para introducción.');
+        const [start,end]=ln.refs[0],br=blocks.get(start);
+        if(!br||br.end!==end||br.parent.join('/')!==ln.scope.join('/')||
+           !validDischarge(ln.name,ln.formula,br.hyp,br.ending))
+          throw new Error('Introducción sin justificación válida.');
+      }else if(ln.name==='∨E'){
+        if(ln.refs.length!==3||!Number.isInteger(ln.refs[0]))throw new Error('Referencias incorrectas en ∨E.');
+        const disj=numbered.get(ln.refs[0])?.formula;
+        const first=Array.isArray(ln.refs[1])?blocks.get(ln.refs[1][0]):null;
+        const second=Array.isArray(ln.refs[2])?blocks.get(ln.refs[2][0]):null;
+        if(!disj||disj.op!=='∨'||!first||!second||
+           first.end!==ln.refs[1][1]||second.end!==ln.refs[2][1]||
+           first.parent.join('/')!==ln.scope.join('/')||second.parent.join('/')!==ln.scope.join('/')||
+           !eq(first.hyp,disj.l)||!eq(second.hyp,disj.r)||
+           !eq(first.ending,ln.formula)||!eq(second.ending,ln.formula))
+          throw new Error('Demostración por casos mal justificada.');
+      }else{
+        if(ln.refs.some(r=>!Number.isInteger(r))||
+           !validRule(ln.name,ln.formula,ln.refs.map(r=>numbered.get(r).formula)))
+          throw new Error(`Regla ${ln.name} incorrecta en la línea ${ln.num}.`);
+      }
+    }
+    numbered.set(ln.num,ln);
+  }
+  if(active.length)throw new Error('La prueba termina con una suposición abierta.');
+  if(last!==count||!eq(numbered.get(last)?.formula,goal)||numbered.get(last)?.scope.length)
+    throw new Error('La última línea no es la conclusión en el ámbito principal.');
+  return true;
+}
+
+// ========== 5. PRESENTACIÓN Y CONTROLES ==========
+const SAMPLE={
+  mp:{premises:['P → Q','P'],goal:'Q'},
+  hs:{premises:['P → Q','Q → R'],goal:'P → R'},
+  bic:{premises:['P ↔ Q','P'],goal:'Q'},
+  cases:{premises:['P ∨ Q'],goal:'Q ∨ P'},
+  contrapos:{premises:['P → Q'],goal:'¬Q → ¬P'},
+  negintro:{premises:['P → (Q ∧ R)','¬Q'],goal:'¬P'},
+  taut:{premises:[],goal:'P → P'},
+  invalid:{premises:['P → Q','Q'],goal:'P'},
+  peirce:{premises:[],goal:'((P → Q) → P) → P'}
+};
+let activeInput=null,requestId=0;
+// Cada edición invalida tanto las pruebas antiguas como las búsquedas pendientes.
+let hasResult=false;
+function element(tag,cls='',text=''){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!==undefined&&text!==null)el.textContent=text;
+  return el;
+}
+function addPremise(value=''){
+  const area=document.getElementById('premisesArea');
+  const row=element('div','premise-row');
+  const number=element('span','premise-num');
+  const input=element('input','logic-input premise-input');
+  input.type='text';input.spellcheck=false;input.autocomplete='off';input.placeholder='P → Q';input.value=value;
+  input.setAttribute('aria-label','Premisa');
+  input.addEventListener('focus',()=>{activeInput=input;updateFieldInfo();});
+  input.addEventListener('input',invalidateResult);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')solve();});
+  const remove=element('button','remove-btn','×');remove.type='button';remove.title='Eliminar premisa';remove.setAttribute('aria-label','Eliminar premisa');
+  remove.addEventListener('click',()=>{if(activeInput===input)activeInput=null;row.remove();renumber();updateFieldInfo();invalidateResult();});
+  row.append(number,input,remove);area.appendChild(row);renumber();
+  return input;
+}
+function renumber(){
+  document.querySelectorAll('.premise-row').forEach((row,i)=>{
+    row.querySelector('.premise-num').textContent=(i+1)+'.';
+    row.querySelector('input').setAttribute('aria-label','Premisa '+(i+1));
+  });
+}
+function updateFieldInfo(){
+  const label=document.getElementById('fieldInfo');
+  if(activeInput===document.getElementById('conclusionInput'))label.textContent='Insertando en: conclusión';
+  else{
+    const inputs=[...document.querySelectorAll('.premise-input')];
+    const index=inputs.indexOf(activeInput);
+    label.textContent=index<0?'Selecciona un campo para insertar símbolos.':`Insertando en: premisa ${index+1}`;
+  }
+}
+function resetResult(){
+  requestId++;
+  hasResult=false;
+  document.getElementById('solveBtn').disabled=false;
+  document.getElementById('calculationInfo').textContent='';
+  document.getElementById('proofPanel').replaceChildren();
+  const empty=element('div','empty-state');
+  empty.append(element('div','symbol','⊢'),element('p','', 'Introduce un argumento y pulsa «Demostrar».'));
+  document.getElementById('proofPanel').appendChild(empty);
+}
+function invalidateResult(){
+  if(hasResult)resetResult();
+}
+function fillExample(sample){
+  const area=document.getElementById('premisesArea');area.replaceChildren();activeInput=null;
+  sample.premises.forEach(p=>addPremise(p));
+  document.getElementById('conclusionInput').value=sample.goal;
+  updateFieldInfo();resetResult();
+}
+function resetAll(){
+  document.getElementById('premisesArea').replaceChildren();
+  addPremise();addPremise();activeInput=null;
+  document.getElementById('conclusionInput').value='';
+  document.getElementById('exampleSelect').value='';
+  updateFieldInfo();resetResult();
+}
+function showError(message){
+  hasResult=true;
+  const panel=document.getElementById('proofPanel');panel.replaceChildren();
+  const box=element('div','result-box');
+  const head=element('div','status error');head.append(element('span','status-mark','!'),element('strong','','No se ha podido analizar la entrada'));
+  box.append(head,element('div','error-detail',message));panel.appendChild(box);
+}
+function showStatus(kind,title,detail){
+  const box=element('div','result-box');
+  const status=element('div','status '+kind);
+  const mark=element('span','status-mark',kind==='valid'?'✓':kind==='invalid'?'×':'!');
+  const content=element('div');content.append(element('strong','',title),element('p','status-detail',detail));
+  status.append(mark,content);box.appendChild(status);return box;
+}
+function renderProof(output){
+  const box=element('div','result-box');
+  const head=element('div','proof-heading');
+  head.appendChild(element('h3','','Demostración verificada'));
+  const copy=element('button','secondary-btn copy-btn','Copiar demostración');copy.type='button';
+  head.appendChild(copy);box.appendChild(head);
+  const scroller=element('div','proof-scroll');const proof=element('div','proof');
+  const textual=[];let separation=false;
+  for(const l of output.lines){
+    if(!separation&&l.kind!=='premise'){
+      proof.appendChild(element('div','proof-separator'));separation=true;
+    }
+    if(l.kind==='close'){
+      const closing=element('div','proof-close','  '.repeat(Math.max(0,l.scope.length-1))+'└────────────');
+      proof.appendChild(closing);continue;
+    }
+    let cls='proof-line';if(l.kind==='assumption')cls+=' assumption';
+    if(l.kind==='derived'&&explicitContradiction(l.formula))cls+=' contradiction';
+    if(l.num===output.last)cls+=' final';
+    const line=element('div',cls);
+    const refs=(l.refs||[]).map(r=>Array.isArray(r)?r[0]+'–'+r[1]:String(r));
+    let just=l.kind==='premise'?'Prem.':l.kind==='assumption'?'Sup.':l.name+(refs.length?', '+refs.join(', '):'');
+    const prefix=l.kind==='assumption'?'┌ ':l.scope.length?'│ ':'';
+    const body='  '.repeat(Math.max(0,l.scope.length-1))+prefix+fmt(l.formula);
+    line.append(element('span','proof-num',l.num+'.'),element('span','proof-body',body),element('span','proof-just',just));
+    proof.appendChild(line);textual.push(`${l.num}. ${body}    ${just}`);
+  }
+  copy.addEventListener('click',async()=>{
+    const txt=textual.join('\n');
+    try{
+      if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);
+      else{
+        const ta=element('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+        if(!document.execCommand('copy'))throw new Error('No se pudo copiar.');ta.remove();
+      }
+      copy.textContent='Copiado';setTimeout(()=>copy.textContent='Copiar demostración',1200);
+    }catch{copy.textContent='No se pudo copiar';}
+  });
+  scroller.appendChild(proof);box.appendChild(scroller);
+  return box;
+}
+function renderResult(premises,goal,truth,attempt){
+  hasResult=true;
+  const panel=document.getElementById('proofPanel');panel.replaceChildren();
+  document.getElementById('calculationInfo').textContent=`${truth.count} valoración${truth.count===1?'':'es'} examinada${truth.count===1?'':'s'}`;
+  if(!truth.valid){
+    panel.appendChild(showStatus('invalid','Argumento inválido','Existe al menos una valoración en la que todas las premisas son verdaderas y la conclusión es falsa.'));
+    const counter=element('div','result-box');counter.appendChild(element('h3','section-title','Contraejemplo'));
+    const assignments=element('div','counterexample');
+    truth.vars.forEach(v=>{
+      const span=element('span','assignment');span.append(element('b','',v),document.createTextNode(' = '+(truth.values[v]?'V':'F')));assignments.appendChild(span);
+    });
+    counter.append(assignments,element('p','note','En esta valoración, todas las premisas son verdaderas y la conclusión es falsa. Por eso la inferencia no es válida.'));
+    panel.appendChild(counter);return;
+  }
+  if(attempt.proof){
+    try{
+      verifyTree(attempt.proof,premises,goal);
+      const output=linearize(attempt.proof,premises);
+      verifyLines(output,premises,goal);
+      panel.appendChild(showStatus('valid','Argumento válido · Demostración encontrada','La conclusión se sigue de las premisas. Todas las líneas y las referencias de la demostración han sido comprobadas.'));
+      const lineCount=output.lines.filter(l=>Number.isInteger(l.num)).length;
+      if(lineCount>180){
+        // No se elimina una prueba válida: solo se pliega para evitar cientos
+        // de líneas visibles de golpe en una actividad de Bachillerato.
+        const folded=element('details','help');
+        folded.appendChild(element('summary','',`Mostrar demostración completa (${lineCount} líneas)`));
+        folded.appendChild(element('p','note','La demostración ha sido verificada, pero es extensa. El buscador no garantiza la derivación más corta.'));
+        folded.addEventListener('toggle',()=>{
+          if(folded.open&&!folded.querySelector('.result-box'))folded.appendChild(renderProof(output));
+        });
+        panel.appendChild(folded);
+      }else panel.appendChild(renderProof(output));
+      return;
+    }catch(err){
+      panel.appendChild(showStatus('partial','Argumento válido · Prueba no presentada','La comprobación semántica confirma la validez, pero la derivación generada no ha superado su verificación formal.'));
+      panel.appendChild(element('p','note','Diagnóstico técnico: '+err.message));return;
+    }
+  }
+  panel.appendChild(showStatus('partial','Argumento válido · Demostración no encontrada',
+    'La tabla de verdad confirma que la conclusión se sigue de las premisas, pero el buscador no ha construido una derivación con las estrategias y los límites de cálculo disponibles.'));
+  if(attempt.budget.exhausted)panel.appendChild(element('p','note','Se ha alcanzado el límite de búsqueda establecido para mantener la aplicación operativa.'));
+}
+function solve(){
+  const panel=document.getElementById('proofPanel');
+  let premises,goal;
+  const strings=[...document.querySelectorAll('.premise-input')].map(el=>el.value.trim()).filter(Boolean);
+  const value=document.getElementById('conclusionInput').value.trim();
+  if(!value){showError('Introduce una conclusión. Las premisas pueden quedar vacías si quieres demostrar una tautología.');return;}
+  try{
+    premises=strings.map((s,i)=>{try{return parseF(s);}catch(e){throw new Error(`Premisa ${i+1}: ${e.message}`);}});
+    goal=parseF(value);
+  }catch(err){showError(err.message);return;}
+  const id=++requestId;
+  hasResult=true;
+  panel.replaceChildren(element('div','empty-state','Comprobando validez y buscando demostración…'));
+  document.getElementById('calculationInfo').textContent='';
+  const btn=document.getElementById('solveBtn');btn.disabled=true;
+  // Permite pintar el estado de cálculo antes de iniciar una búsqueda síncrona acotada.
+  setTimeout(()=>{
+    if(id!==requestId)return;
+    try{
+      const truth=semantic(premises,goal);
+      const attempt=truth.valid?findProof(premises,goal):{proof:null,budget:{exhausted:false}};
+      if(id===requestId)renderResult(premises,goal,truth,attempt);
+    }catch(err){if(id===requestId)showError('Error interno controlado: '+err.message);}
+    finally{if(id===requestId)btn.disabled=false;}
+  },30);
+}
+function initUI(){
+  addPremise();addPremise();
+  const conclusion=document.getElementById('conclusionInput');
+  conclusion.addEventListener('input',invalidateResult);
+  conclusion.addEventListener('focus',()=>{activeInput=conclusion;updateFieldInfo();});
+  conclusion.addEventListener('keydown',e=>{if(e.key==='Enter')solve();});
+  document.getElementById('addPremiseBtn').addEventListener('click',()=>{addPremise().focus();invalidateResult();});
+  document.getElementById('solveBtn').addEventListener('click',solve);
+  document.getElementById('clearBtn').addEventListener('click',resetAll);
+  document.getElementById('exampleSelect').addEventListener('change',e=>{
+    if(SAMPLE[e.target.value])fillExample(SAMPLE[e.target.value]);
+  });
+  document.querySelectorAll('[data-sym]').forEach(btn=>{
+    btn.addEventListener('mousedown',e=>e.preventDefault());
+    btn.addEventListener('click',()=>{
+      if(!activeInput||!document.body.contains(activeInput)){
+        document.getElementById('fieldInfo').textContent='Selecciona primero una premisa o la conclusión.';return;
+      }
+      const start=activeInput.selectionStart??activeInput.value.length;
+      const end=activeInput.selectionEnd??start;
+      activeInput.setRangeText(btn.dataset.sym,start,end,'end');
+      invalidateResult();
+      activeInput.focus();
+    });
+  });
+}
+if(typeof document!=='undefined')initUI();
+</script>
+</body>
+</html>
