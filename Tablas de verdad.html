@@ -1,324 +1,435 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tabla de Verdad con Negaciones</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            background-color: #f0f8ff;
-        }
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            margin-top: 20px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            /* Para dejar espacio en la izquierda por la numeración */
-            margin-left: 40px;
-        }
-        th, td {
-            border: 1px solid #4682b4;
-            padding: 12px;
-            text-align: center;
-            background-color: white;
-        }
-        th {
-            background-color: #4682b4;
-            color: white;
-            font-weight: bold;
-        }
-        /* Estilos para la celda de numeración en el cuerpo */
-        .row-number {
-            border: none;
-            background-color: transparent;
-            font-size: 0.8em;
-            text-align: right;
-            padding-right: 10px;
-            width: 30px;
-        }
-        /* En el encabezado, la celda de numeración queda vacía y sin borde */
-        .row-number-header {
-            border: none;
-            background-color: transparent;
-            width: 30px;
-            padding: 0;
-        }
-        input[type="text"] {
-            padding: 10px;
-            width: 400px;
-            border: 2px solid #4682b4;
-            border-radius: 5px;
-            font-size: 16px;
-            margin-bottom: 10px;
-        }
-        button {
-            padding: 10px 20px;
-            margin: 5px;
-            font-size: 16px;
-            background-color: #4682b4;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-        button:hover {
-            background-color: #36648b;
-        }
-        .keyboard {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: #e6f3ff;
-            border-radius: 8px;
-        }
-        .error {
-            color: #ff4444;
-            margin-top: 10px;
-            font-weight: bold;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Calculadora de tablas de verdad</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #1c2a37;
+      background: #f3f7fa;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 16px 56px; }
+    main { max-width: 1100px; margin: 0 auto; }
+    h1, h2, p { margin-top: 0; }
+    h1 { color: #164e73; font-size: clamp(1.65rem, 3vw, 2.2rem); margin-bottom: 6px; }
+    h2 { color: #164e73; font-size: 1.18rem; margin-bottom: 14px; }
+    .authorship { color: #536779; font-size: .92rem; margin-bottom: 22px; }
+    .intro { max-width: 780px; color: #35485b; line-height: 1.5; }
+    .panel { background: #fff; border: 1px solid #d6e2ea; border-radius: 12px; padding: 24px; box-shadow: 0 3px 18px rgb(21 57 82 / 5%); }
+    .panel + .panel { margin-top: 20px; }
+    label { display: block; font-weight: 650; margin-bottom: 9px; }
+    .formula-form { display: flex; align-items: stretch; gap: 10px; }
+    .formula-input {
+      width: 100%; min-width: 0; flex: 1; padding: 12px 14px;
+      border: 1.5px solid #8aaabd; border-radius: 8px;
+      color: #1b3243; font-family: inherit; font-size: 1.14rem; line-height: 1.35;
+    }
+    .formula-input:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 3px solid #f0a83c; outline-offset: 2px;
+    }
+    button {
+      border: 1px solid #9bb9ca; background: #e9f2f8;
+      color: #194c70; border-radius: 8px; padding: 10px 14px;
+      font: inherit; font-weight: 650; cursor: pointer;
+      transition: background-color .12s ease;
+    }
+    button:hover { background: #d8eaf4; }
+    button:active { background: #c6dfed; }
+    .primary { color: #fff; background: #175d86; border-color: #175d86; white-space: nowrap; }
+    .primary:hover { background: #104b6f; }
+    .primary:active { background: #0b3d5c; }
+    .keyboard { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .keyboard button { min-width: 43px; min-height: 43px; padding: 8px 12px; font-size: 1.12rem; }
+    .keyboard .clear { font-size: .92rem; background: #fff; margin-left: 4px; }
+    .keyboard .clear:hover { background: #eef3f7; }
+    .keyboard .divider { width: 1px; height: 27px; background: #d1e0ea; margin: 0 3px; }
+    .example { margin: 13px 0 0; color: #5b6e7e; font-size: .9rem; }
+    .error { margin: 13px 0 0; padding: 11px 13px; background: #fff3f1; color: #932f29; border-left: 4px solid #c94b43; border-radius: 5px; line-height: 1.45; }
+    [hidden] { display: none !important; }
+    details { margin-top: 18px; border-top: 1px solid #e3ebf0; padding-top: 14px; }
+    summary { cursor: pointer; width: fit-content; color: #165579; font-weight: 650; }
+    .help { max-width: 800px; color: #405568; line-height: 1.6; font-size: .94rem; padding-top: 12px; }
+    .help p { margin-bottom: 10px; }
+    .help p:last-child { margin-bottom: 0; }
+    code { background: #eef4f7; border-radius: 3px; padding: 1px 5px; font-family: ui-monospace, Consolas, monospace; }
+    .placeholder { color: #607180; margin: 0; padding: 20px 0; }
+    .summary-text { margin: 0 0 13px; color: #415669; line-height: 1.5; }
+    .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; border: 1px solid #cbdde7; border-radius: 9px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+    caption { text-align: left; padding: 11px 13px; color: #445869; font-weight: 600; background: #f4f8fb; }
+    th, td { padding: 11px 13px; min-width: 60px; border-bottom: 1px solid #dce6ec; border-right: 1px solid #dce6ec; text-align: center; white-space: nowrap; }
+    thead th { color: #fff; background: #26648b; font-weight: 700; }
+    tbody tr:nth-child(even) { background: #f7fafc; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    tr > :last-child { border-right: 0; }
+    th.index, td.index { min-width: 39px; width: 39px; padding-left: 9px; padding-right: 9px; color: #607383; }
+    th.index { background: #e5eef4; }
+    td.index { font-size: .82rem; font-weight: 400; }
+    thead th.result-column { background-color: #185a81; color: #fff; }
+    tbody .result-column { background-color: #edf6fb; font-weight: 750; }
+    .truth-value { font-weight: 650; }
+    .truth-value.true { color: #176239; }
+    .truth-value.false { color: #9d3531; }
+    .result-column.true { color: #11592e; }
+    .result-column.false { color: #923029; }
+    .notes { color: #697c89; font-size: .85rem; margin: 12px 0 0; }
+    .mobile-hint { display: none; color: #415d70; font-size: .87rem; margin: 10px 0 0; }
+    @media (max-width: 610px) {
+      body { padding: 16px 10px 32px; }
+      .panel { padding: 17px 14px; }
+      .formula-form { flex-direction: column; }
+      .primary { width: 100%; min-height: 45px; }
+      .keyboard { gap: 7px; }
+      .keyboard button { flex: 0 0 auto; }
+      .keyboard .divider { display: none; }
+      th, td { padding: 10px 11px; }
+      .mobile-hint { display: block; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+    }
+  </style>
 </head>
 <body>
+<main>
+  <header>
+    <h1>Calculadora de tablas de verdad</h1>
+    <p class="authorship">Tomás Cuesta · IES Juan de la Cierva</p>
+    <p class="intro">Escribe una fórmula de lógica proposicional utilizando P, Q y R. El programa calcula todas las combinaciones de verdad y muestra, por orden, los resultados de las subfórmulas y de la fórmula completa.</p>
+  </header>
 
-<h1 style="color: #4682b4;">Calculadora de Tabla de Verdad</h1>
-<h2 style="font-size: 0.6em; color: #555;">Tomás Cuesta. IES Juan de la Cierva</h2>
-<p>Ingresa una expresión lógica usando P, Q, R y operadores (∧, ∨, ¬, →, ↔):</p>
-<input type="text" id="expression" placeholder="Ejemplo: (¬P ∧ Q) → ¬R">
-<div class="keyboard">
-    <button onclick="insertSymbol('P')">P</button>
-    <button onclick="insertSymbol('Q')">Q</button>
-    <button onclick="insertSymbol('R')">R</button>
-    <button onclick="insertSymbol(' ∧ ')">∧</button>
-    <button onclick="insertSymbol(' ∨ ')">∨</button>
-    <button onclick="insertSymbol(' ¬ ')">¬</button>
-    <button onclick="insertSymbol(' → ')">→</button>
-    <button onclick="insertSymbol(' ↔ ')">↔</button>
-    <button onclick="insertSymbol('(')">(</button>
-    <button onclick="insertSymbol(')')">)</button>
-    <button onclick="clearExpression()">Borrar</button>
-</div>
-<button onclick="generateTruthTable()" style="background-color: #5cb85c;">Generar Tabla</button>
+  <section class="panel" aria-labelledby="entry-title">
+    <h2 id="entry-title">Introduce la fórmula</h2>
+    <label for="expression">Expresión lógica</label>
+    <form id="formula-form" class="formula-form" novalidate>
+      <input id="expression" class="formula-input" type="text"
+        placeholder="(¬P ∧ Q) → ¬R" autocomplete="off" autocapitalize="characters"
+        spellcheck="false" aria-describedby="formula-example formula-error">
+      <button class="primary" type="submit">Generar tabla</button>
+    </form>
+    <p id="formula-example" class="example">Ejemplo: (¬P ∧ Q) → ¬R. También puedes pulsar Intro para calcular.</p>
+    <p id="formula-error" class="error" role="alert" hidden></p>
 
-<h2 style="color: #4682b4; margin-top: 25px;">Tabla de Verdad</h2>
-<div id="tableContainer">
-    <table id="truthTable">
-        <thead>
-            <tr id="headerRow"></tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-</div>
+    <div class="keyboard" role="group" aria-label="Teclado de símbolos lógicos">
+      <button type="button" data-insert="P" aria-label="Insertar P">P</button>
+      <button type="button" data-insert="Q" aria-label="Insertar Q">Q</button>
+      <button type="button" data-insert="R" aria-label="Insertar R">R</button>
+      <span class="divider" aria-hidden="true"></span>
+      <button type="button" data-insert="¬" title="Negación" aria-label="Insertar negación">¬</button>
+      <button type="button" data-insert=" ∧ " title="Conjunción" aria-label="Insertar conjunción">∧</button>
+      <button type="button" data-insert=" ∨ " title="Disyunción" aria-label="Insertar disyunción">∨</button>
+      <button type="button" data-insert=" → " title="Implicación" aria-label="Insertar implicación">→</button>
+      <button type="button" data-insert=" ↔ " title="Bicondicional" aria-label="Insertar bicondicional">↔</button>
+      <span class="divider" aria-hidden="true"></span>
+      <button type="button" data-insert="(" aria-label="Insertar paréntesis de apertura">(</button>
+      <button type="button" data-insert=")" aria-label="Insertar paréntesis de cierre">)</button>
+      <button class="clear" id="clear" type="button">Borrar</button>
+    </div>
+
+    <details>
+      <summary>Instrucciones y reglas de interpretación</summary>
+      <div class="help">
+        <p>Utiliza las proposiciones <strong>P, Q y R</strong> y las conectivas <strong>¬</strong> (negación), <strong>∧</strong> (conjunción), <strong>∨</strong> (disyunción inclusiva), <strong>→</strong> (implicación) y <strong>↔</strong> (bicondicional). La tabla utiliza <strong>V</strong> para verdadero y <strong>F</strong> para falso.</p>
+        <p>Cuando faltan paréntesis, la prioridad es <strong>¬, ∧, ∨, →, ↔</strong>, de mayor a menor. Las implicaciones consecutivas se agrupan por la derecha: <code>P → Q → R</code> se interpreta como <code>P → (Q → R)</code>. Las conjunciones, disyunciones y bicondicionales consecutivos se agrupan por la izquierda. Puedes utilizar paréntesis para indicar otra agrupación.</p>
+        <p>Las fórmulas pueden escribirse con el teclado o con los botones. Los símbolos se insertan donde esté el cursor; puedes seleccionar texto para sustituirlo. Solo se admiten las tres variables indicadas. La tabla muestra 2, 4 u 8 filas según se utilicen una, dos o tres variables.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="table-title">
+    <h2 id="table-title">Tabla de verdad</h2>
+    <p id="empty-result" class="placeholder">La tabla aparecerá aquí después de introducir una fórmula válida.</p>
+    <div id="result-content" hidden>
+      <p id="table-summary" class="summary-text" aria-live="polite"></p>
+      <div class="table-scroll" role="region" aria-label="Tabla de verdad desplazable horizontalmente" tabindex="0">
+        <table id="truth-table">
+          <caption id="table-caption"></caption>
+          <thead><tr id="table-header"></tr></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <p class="mobile-hint">Desplaza la tabla horizontalmente para ver todas las columnas.</p>
+      <p class="notes">Las columnas intermedias corresponden a las subfórmulas, calculadas antes del resultado final.</p>
+    </div>
+  </section>
+</main>
 
 <script>
-function insertSymbol(symbol) {
-    const input = document.getElementById('expression');
-    input.focus();
-    input.value += symbol;
-}
+'use strict';
 
-function clearExpression() {
-    document.getElementById('expression').value = '';
-    document.getElementById('truthTable').getElementsByTagName('thead')[0].innerHTML = '<tr id="headerRow"></tr>';
-    document.getElementById('truthTable').getElementsByTagName('tbody')[0].innerHTML = '';
-}
+// Analizador de fórmulas: no utiliza eval ni ejecuta código introducido por el usuario.
+const input = document.getElementById('expression');
+const errorBox = document.getElementById('formula-error');
+const emptyResult = document.getElementById('empty-result');
+const resultContent = document.getElementById('result-content');
+const headerRow = document.getElementById('table-header');
+const tableBody = document.getElementById('table-body');
+const tableSummary = document.getElementById('table-summary');
+const tableCaption = document.getElementById('table-caption');
 
-function generateTruthTable() {
-    const expression = document.getElementById('expression').value.trim();
-    const tableHeader = document.getElementById('headerRow');
-    const tableBody = document.querySelector('#truthTable tbody');
-    
-    // Limpiar encabezado y cuerpo de la tabla
-    tableHeader.innerHTML = '';
-    tableBody.innerHTML = '';
-
-    if (!expression) {
-        showError('Por favor ingresa una expresión válida');
-        return;
-    }
-
-    try {
-        // Normalizar expresión (eliminar espacios después de ¬)
-        const normalizedExpr = expression.replace(/¬\s+/g, '¬');
-
-        // Detectar todas las negaciones usadas
-        const allNegations = new Set();
-        const regex = /¬[PQR]/g;
-        let match;
-        
-        // Buscar en la expresión principal
-        while ((match = regex.exec(normalizedExpr)) !== null) {
-            allNegations.add(match[0]);
-        }
-
-        // Extraer y analizar subexpresiones
-        const subExpressions = [];
-        let exprCopy = normalizedExpr;
-        while (exprCopy.includes('(')) {
-            const start = exprCopy.indexOf('(');
-            const end = exprCopy.indexOf(')');
-            if (end === -1) throw new Error('Paréntesis no balanceados');
-            
-            const subExpr = exprCopy.substring(start + 1, end).trim();
-            subExpressions.push(subExpr);
-            
-            // Buscar negaciones en subexpresiones
-            while ((match = regex.exec(subExpr)) !== null) {
-                allNegations.add(match[0]);
-            }
-            
-            exprCopy = exprCopy.substring(end + 1);
-        }
-
-        // Configurar encabezados
-        // Se inserta una celda vacía para mantener la estructura de columnas
-        const emptyTh = document.createElement('th');
-        emptyTh.className = 'row-number-header';
-        emptyTh.textContent = ''; 
-        tableHeader.appendChild(emptyTh);
-        
-        const variables = ['P', 'Q', 'R'];
-        variables.forEach(variable => {
-            const th = document.createElement('th');
-            th.textContent = variable;
-            tableHeader.appendChild(th);
-        });
-
-        // Añadir columnas de negación detectadas
-        const negations = Array.from(allNegations);
-        negations.forEach(neg => {
-            const th = document.createElement('th');
-            th.textContent = neg;
-            tableHeader.appendChild(th);
-        });
-
-        // Añadir subexpresiones
-        subExpressions.forEach((expr, index) => {
-            const th = document.createElement('th');
-            th.textContent = `(${expr})`;
-            tableHeader.appendChild(th);
-        });
-
-        // Añadir columna final con la expresión completa
-        const finalTh = document.createElement('th');
-        finalTh.textContent = normalizedExpr;
-        tableHeader.appendChild(finalTh);
-
-        // Generar combinaciones para las variables (orden descendente)
-        const combinations = generateCombinations(variables);
-
-        // Procesar cada combinación y numerar las filas (número discreto en la primera celda)
-        combinations.forEach((comb, index) => {
-            const row = document.createElement('tr');
-
-            // Celda de numeración sin encasillar
-            const tdNum = document.createElement('td');
-            tdNum.className = 'row-number';
-            tdNum.textContent = index + 1;
-            row.appendChild(tdNum);
-            
-            // Valores base de las variables (P, Q, R)
-            variables.forEach(variable => {
-                const td = document.createElement('td');
-                td.textContent = comb[variable] ? 'V' : 'F';
-                row.appendChild(td);
-            });
-
-            // Valores para las negaciones
-            negations.forEach(neg => {
-                const variable = neg.charAt(1);
-                const td = document.createElement('td');
-                td.textContent = !comb[variable] ? 'V' : 'F';
-                row.appendChild(td);
-            });
-
-            // Evaluar subexpresiones
-            const subResults = {};
-            subExpressions.forEach((expr, indexExpr) => {
-                const result = evaluateExpression(expr, comb);
-                subResults[indexExpr] = result;
-                const td = document.createElement('td');
-                td.textContent = result ? 'V' : 'F';
-                row.appendChild(td);
-            });
-
-            // Evaluar la expresión final
-            let finalExpr = normalizedExpr;
-            subExpressions.forEach((expr, indexExpr) => {
-                finalExpr = finalExpr.replace(`(${expr})`, subResults[indexExpr]);
-            });
-            const finalResult = evaluateExpression(finalExpr, comb);
-            
-            const tdFinal = document.createElement('td');
-            tdFinal.textContent = finalResult ? 'V' : 'F';
-            row.appendChild(tdFinal);
-
-            tableBody.appendChild(row);
-        });
-
-    } catch (error) {
-        showError(`Error: ${error.message}`);
-    }
-}
-
-function evaluateExpression(expr, vars) {
-    let replaced = expr
-        .replace(/\bP\b/g, vars.P)
-        .replace(/\bQ\b/g, vars.Q)
-        .replace(/\bR\b/g, vars.R)
-        .replace(/∧/g, '&&')
-        .replace(/∨/g, '||')
-        .replace(/¬/g, '!');
-    
-    // Manejar implicaciones iterativamente
-    let hasImplication = true;
-    while (hasImplication) {
-        const newReplaced = replaced.replace(/(.*)→(.*)/, (_, left, right) => {
-            return `!(${left.trim()}) || (${right.trim()})`;
-        });
-        hasImplication = newReplaced !== replaced;
-        replaced = newReplaced;
-    }
-
-    // Manejar bicondicionales
-    replaced = replaced.replace(/(.*)↔(.*)/, (_, left, right) => {
-        return `(${left.trim()}) === (${right.trim()})`;
-    });
-
-    try {
-        return eval(replaced);
-    } catch (e) {
-        console.error("Error en expresión:", replaced);
-        throw new Error("Expresión inválida");
-    }
-}
-
-function generateCombinations(vars) {
-    const combinations = [];
-    const numRows = Math.pow(2, vars.length);
-
-    for (let i = numRows - 1; i >= 0; i--) {
-        const combination = {};
-        vars.forEach((variable, index) => {
-            combination[variable] = Boolean(i & (1 << (vars.length - 1 - index)));
-        });
-        combinations.push(combination);
-    }
-
-    return combinations;
+function resetResult() {
+  errorBox.textContent = '';
+  errorBox.hidden = true;
+  resultContent.hidden = true;
+  emptyResult.hidden = false;
+  headerRow.replaceChildren();
+  tableBody.replaceChildren();
+  tableSummary.textContent = '';
 }
 
 function showError(message) {
-    const existingError = document.querySelector('.error');
-    if (existingError) existingError.remove();
-    
-    const errorDiv = document.createElement('div');
-    errorDiv.className = 'error';
-    errorDiv.textContent = message;
-    document.body.appendChild(errorDiv);
+  resetResult();
+  errorBox.textContent = message;
+  errorBox.hidden = false;
 }
-</script>
 
+function tokenize(source) {
+  const tokens = [];
+  for (let i = 0; i < source.length;) {
+    const remaining = source.slice(i);
+    const space = /^\s+/.exec(remaining);
+    if (space) { i += space[0].length; continue; }
+
+    // Atajos opcionales escritos con un teclado convencional.
+    let symbol;
+    let length = 1;
+    if (remaining.startsWith('<->')) { symbol = '↔'; length = 3; }
+    else if (remaining.startsWith('->')) { symbol = '→'; length = 2; }
+    else {
+      const char = source[i];
+      const shortcuts = { '!': '¬', '~': '¬', '&': '∧', '|': '∨' };
+      symbol = shortcuts[char] || char.toUpperCase();
+    }
+
+    if (!['P', 'Q', 'R', '¬', '∧', '∨', '→', '↔', '(', ')'].includes(symbol)) {
+      throw new Error(`Símbolo no admitido «${source[i]}» en la posición ${i + 1}. Usa P, Q, R y las conectivas del teclado.`);
+    }
+    tokens.push({ value: symbol, pos: i + 1 });
+    i += length;
+  }
+  if (tokens.length === 0) throw new Error('Introduce una fórmula lógica antes de generar la tabla.');
+  return tokens;
+}
+
+function parseFormula(tokens) {
+  let cursor = 0;
+  const peek = () => tokens[cursor];
+  const accept = symbol => {
+    if (peek()?.value === symbol) { cursor++; return true; }
+    return false;
+  };
+  const binary = (operator, left, right) => ({ type: 'binary', operator, left, right });
+
+  // Prioridad creciente: ↔ (izquierda), → (derecha), ∨, ∧, ¬, átomo.
+  function equivalence() {
+    let node = implication();
+    while (accept('↔')) node = binary('↔', node, implication());
+    return node;
+  }
+  function implication() {
+    const node = disjunction();
+    return accept('→') ? binary('→', node, implication()) : node;
+  }
+  function disjunction() {
+    let node = conjunction();
+    while (accept('∨')) node = binary('∨', node, conjunction());
+    return node;
+  }
+  function conjunction() {
+    let node = negation();
+    while (accept('∧')) node = binary('∧', node, negation());
+    return node;
+  }
+  function negation() {
+    if (accept('¬')) return { type: 'not', child: negation() };
+    return atom();
+  }
+  function atom() {
+    const token = peek();
+    if (!token) throw new Error('La fórmula está incompleta: falta una proposición.');
+    if (['P', 'Q', 'R'].includes(token.value)) {
+      cursor++;
+      return { type: 'var', name: token.value };
+    }
+    if (accept('(')) {
+      if (accept(')')) throw new Error(`Los paréntesis de la posición ${token.pos} están vacíos.`);
+      const inside = equivalence();
+      if (!accept(')')) throw new Error(`Falta cerrar el paréntesis abierto en la posición ${token.pos}.`);
+      return inside;
+    }
+    throw new Error(`Se esperaba una variable, una negación o «(» en la posición ${token.pos}; se encontró «${token.value}».`);
+  }
+
+  const tree = equivalence();
+  if (peek()) {
+    const token = peek();
+    if (token.value === ')') throw new Error(`Hay un paréntesis de cierre sobrante en la posición ${token.pos}.`);
+    throw new Error(`Falta una conectiva o hay un símbolo sobrante antes de «${token.value}» (posición ${token.pos}).`);
+  }
+  return tree;
+}
+
+function formatNode(node, wrap = false) {
+  if (node.type === 'var') return node.name;
+  if (node.type === 'not') return '¬' + formatNode(node.child, node.child.type === 'binary');
+  const result = `${formatNode(node.left, node.left.type === 'binary')} ${node.operator} ${formatNode(node.right, node.right.type === 'binary')}`;
+  return wrap ? `(${result})` : result;
+}
+
+function evaluate(node, values) {
+  switch (node.type) {
+    case 'var': return values[node.name];
+    case 'not': return !evaluate(node.child, values);
+    case 'binary': {
+      const left = evaluate(node.left, values);
+      const right = evaluate(node.right, values);
+      switch (node.operator) {
+        case '∧': return left && right;
+        case '∨': return left || right;
+        case '→': return !left || right;
+        case '↔': return left === right;
+      }
+    }
+  }
+  throw new Error('La fórmula contiene una operación desconocida.');
+}
+
+function variablesIn(node) {
+  const found = new Set();
+  (function visit(part) {
+    if (part.type === 'var') found.add(part.name);
+    else if (part.type === 'not') visit(part.child);
+    else { visit(part.left); visit(part.right); }
+  })(node);
+  return ['P', 'Q', 'R'].filter(name => found.has(name));
+}
+
+function intermediateNodes(tree) {
+  const nodes = [];
+  const seen = new Set();
+  function visit(node) {
+    if (node.type === 'var') return;
+    if (node.type === 'not') visit(node.child);
+    else { visit(node.left); visit(node.right); }
+    if (node !== tree) {
+      const label = formatNode(node);
+      if (!seen.has(label)) { seen.add(label); nodes.push(node); }
+    }
+  }
+  visit(tree);
+  return nodes;
+}
+
+function buildTableData(tree) {
+  const vars = variablesIn(tree);
+  const intermediates = intermediateNodes(tree);
+  const finalLabel = formatNode(tree);
+  const columns = [
+    ...vars.map(name => ({ label: name, node: { type: 'var', name }, result: tree.type === 'var' && tree.name === name })),
+    ...intermediates.map(node => ({ label: formatNode(node), node, result: false }))
+  ];
+  if (tree.type !== 'var') columns.push({ label: finalLabel, node: tree, result: true });
+
+  const rows = [];
+  let trueCount = 0;
+  for (let mask = (2 ** vars.length) - 1; mask >= 0; mask--) {
+    const assignment = {};
+    vars.forEach((name, index) => {
+      assignment[name] = Boolean(mask & (1 << (vars.length - index - 1)));
+    });
+    const cellValues = columns.map(column => evaluate(column.node, assignment));
+    if (evaluate(tree, assignment)) trueCount++;
+    rows.push(cellValues);
+  }
+  return { columns, rows, vars, trueCount, finalLabel };
+}
+
+function renderTable(data) {
+  // Los datos están calculados por completo antes de modificar el DOM.
+  const heading = document.createDocumentFragment();
+  const numberHeading = document.createElement('th');
+  numberHeading.className = 'index';
+  numberHeading.scope = 'col';
+  numberHeading.textContent = 'N.º';
+  heading.appendChild(numberHeading);
+
+  data.columns.forEach(column => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = column.label;
+    if (column.result) {
+      th.classList.add('result-column');
+      th.title = 'Resultado de la fórmula';
+    }
+    heading.appendChild(th);
+  });
+
+  const body = document.createDocumentFragment();
+  data.rows.forEach((values, rowIndex) => {
+    const tr = document.createElement('tr');
+    const number = document.createElement('th');
+    number.scope = 'row';
+    number.className = 'index';
+    number.textContent = String(rowIndex + 1);
+    tr.appendChild(number);
+    values.forEach((value, index) => {
+      const td = document.createElement('td');
+      td.textContent = value ? 'V' : 'F';
+      td.className = `truth-value ${value ? 'true' : 'false'}`;
+      if (data.columns[index].result) td.classList.add('result-column');
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+
+  headerRow.replaceChildren(heading);
+  tableBody.replaceChildren(body);
+  const count = data.rows.length;
+  const falseCount = count - data.trueCount;
+  const kind = data.trueCount === count ? 'Tautología' :
+    data.trueCount === 0 ? 'Contradicción' : 'Contingencia';
+  tableSummary.textContent = `${data.vars.length} ${data.vars.length === 1 ? 'variable' : 'variables'} · ${count} ${count === 1 ? 'combinación' : 'combinaciones'} · ${kind} (${data.trueCount} V, ${falseCount} F).`;
+  tableCaption.textContent = `Fórmula: ${data.finalLabel}`;
+  emptyResult.hidden = true;
+  resultContent.hidden = false;
+}
+
+function generateTruthTable(event) {
+  event.preventDefault();
+  resetResult();
+  try {
+    const tree = parseFormula(tokenize(input.value));
+    const data = buildTableData(tree);
+    renderTable(data);
+  } catch (error) {
+    showError(error instanceof Error ? error.message : 'No se pudo interpretar la fórmula.');
+  }
+}
+
+document.getElementById('formula-form').addEventListener('submit', generateTruthTable);
+input.addEventListener('input', resetResult);
+
+document.querySelectorAll('[data-insert]').forEach(button => {
+  button.addEventListener('click', () => {
+    const symbol = button.dataset.insert;
+    input.focus();
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    input.setRangeText(symbol, start, end, 'end');
+    resetResult();
+  });
+});
+
+document.getElementById('clear').addEventListener('click', () => {
+  input.value = '';
+  resetResult();
+  input.focus();
+});
+</script>
 </body>
 </html>
