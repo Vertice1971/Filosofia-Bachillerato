@@ -2,596 +2,999 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ejercicio de Identificación de Falacias</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Identificación de falacias · Ejercicio interactivo</title>
   <style>
+    :root {
+      --fondo: #f4f7fc;
+      --papel: #ffffff;
+      --texto: #172434;
+      --secundario: #526274;
+      --borde: #d8e2ee;
+      --azul: #1459a6;
+      --azul-suave: #edf4fc;
+      --verde: #176a3a;
+      --verde-fondo: #eaf7ef;
+      --rojo: #a12626;
+      --rojo-fondo: #fff0f0;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
-      margin: 20px;
-      text-align: center;
-      background-color: #f5f8ff;
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--texto);
+      background: var(--fondo);
+      line-height: 1.55;
     }
-    .question-container {
-      display: none;
-      padding: 20px;
-      border: 1px solid #ccc;
-      border-radius: 10px;
-      max-width: 600px;
-      margin: 20px auto;
-      background: #ffffff;
-      box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    .contenedor { width: min(100% - 32px, 800px); margin: 0 auto; padding: 38px 0 70px; }
+    header { text-align: center; margin-bottom: 30px; }
+    h1 { margin: 0 0 7px; font-size: clamp(1.65rem, 4.5vw, 2.15rem); line-height: 1.2; }
+    .autor { margin: 0; color: var(--secundario); font-size: .95rem; }
+    .panel {
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: clamp(22px, 5vw, 36px);
+      box-shadow: 0 6px 22px rgba(31, 53, 80, .06);
     }
-    #question-counter {
-      font-size: 1.1em;
-      font-weight: bold;
-      color: #333;
-      margin-bottom: 15px;
+    .panel h2 { margin-top: 0; font-size: 1.35rem; line-height: 1.4; }
+    .intro { margin-top: 0; color: var(--secundario); }
+    label { display: block; margin-bottom: 8px; font-weight: 650; }
+    .configuracion { margin: 24px 0 20px; }
+    .configuracion input {
+      display: block; width: 135px; max-width: 100%; padding: 11px 12px;
+      border-radius: 8px; border: 1px solid #9baec3;
+      font: inherit; background: white; color: inherit;
     }
-    .option {
-      display: block;
-      padding: 10px;
-      margin: 10px 0;
-      border: 2px solid #ddd;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: background 0.3s, transform 0.2s;
+    .ayuda { color: var(--secundario); font-size: .91rem; margin-top: 7px; }
+    .error { margin: 10px 0 0; color: var(--rojo); font-weight: 600; }
+    button { font: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #7ab5f1; outline-offset: 3px; }
+    .principal {
+      border: 1px solid var(--azul); border-radius: 8px; background: var(--azul);
+      color: white; font-weight: 650; padding: 12px 20px; cursor: pointer;
     }
-    .option:hover {
-      background: #e0ebff;
-      transform: scale(1.05);
+    .principal:hover { background: #0f4583; }
+    .principal:disabled { opacity: .55; cursor: not-allowed; }
+    .cabecera-pregunta { display: flex; justify-content: space-between; gap: 14px;
+      align-items: center; flex-wrap: wrap; font-size: .93rem; color: var(--secundario);
+      margin-bottom: 13px; }
+    .contador { font-weight: 700; color: var(--texto); }
+    .progreso { height: 6px; background: #e4eaf1; border-radius: 999px; overflow: hidden; margin-bottom: 27px; }
+    .progreso > div { height: 100%; background: var(--azul); transition: width .22s ease; width: 0; }
+    .enunciado { font-weight: 650; font-size: clamp(1.15rem, 3vw, 1.4rem);
+      line-height: 1.55; margin: 0 0 25px; }
+    .opciones { display: grid; gap: 11px; }
+    .opcion { width: 100%; background: var(--papel); color: var(--texto); text-align: left;
+      padding: 13px 16px; border: 1.5px solid #bdcede; border-radius: 8px;
+      cursor: pointer; transition: background-color .15s, border-color .15s; }
+    .opcion:hover:not(:disabled) { background: var(--azul-suave); border-color: var(--azul); }
+    .opcion:disabled { cursor: default; opacity: 1; }
+    .opcion.correcta { background: var(--verde-fondo); border-color: var(--verde); color: #11532f; font-weight: 650; }
+    .opcion.incorrecta { background: var(--rojo-fondo); border-color: var(--rojo); color: #7f2424; }
+    .retroalimentacion { margin-top: 23px; padding: 17px 19px; border-radius: 8px;
+      border-left: 4px solid var(--borde); background: #f7f9fc; }
+    .retroalimentacion.acierto { background: var(--verde-fondo); border-left-color: var(--verde); }
+    .retroalimentacion.fallo { background: var(--rojo-fondo); border-left-color: var(--rojo); }
+    .retroalimentacion h3 { margin: 0 0 6px; font-size: 1.04rem; }
+    .retroalimentacion p { margin: 7px 0 0; }
+    .acciones { margin-top: 22px; display: flex; justify-content: flex-end; }
+    .resultado { font-size: 1.25rem; margin: 16px 0 26px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 540px) {
+      .contenedor { width: min(100% - 22px, 800px); padding-top: 24px; }
+      .panel { padding: 20px 16px 24px; }
+      .acciones .principal { width: 100%; }
     }
-    .correct {
-      background: #c8e6c9;
-      border-color: green;
-    }
-    .incorrect {
-      background: #ffcdd2;
-      border-color: red;
-    }
-    #start-btn, #restart-btn {
-      display: none;
-      margin-top: 20px;
-      padding: 10px;
-      background: #007BFF;
-      color: white;
-      border: none;
-      cursor: pointer;
-      border-radius: 5px;
-    }
-    #restart-btn {
-      background: #28a745;
-    }
-    #next-btn {
-      position: fixed;
-      right: 20px;
-      top: 30%;
-      padding: 10px;
-      background: #007BFF;
-      color: white;
-      border: none;
-      cursor: pointer;
-      border-radius: 5px;
-      display: none;
-    }
-    #info-container {
-      margin-top: 20px;
-      font-size: 1.2em;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
     }
   </style>
 </head>
-
 <body>
+  <main class="contenedor">
+    <header>
+      <h1>Ejercicio de identificación de falacias</h1>
+      <p class="autor">Tomás Cuesta · IES Juan de la Cierva</p>
+    </header>
 
-  <h1>Ejercicio: Identificación de Falacias</h1>
-  <h2 style="font-size:0.6em;color:#555;">Tomás Cuesta. IES Juan de la Cierva</h2>
+    <section id="inicio" class="panel" aria-labelledby="titulo-inicio">
+      <h2 id="titulo-inicio">Cómo funciona</h2>
+      <p class="intro">Lee cada argumento y elige la falacia que contiene, o bien «No es una falacia» si el razonamiento no incurre en ninguno de los errores propuestos. Después de responder verás la solución y una breve explicación. Las preguntas y las opciones de respuesta aparecen en orden aleatorio.</p>
+      <form id="formulario-inicio" novalidate>
+        <div class="configuracion">
+          <label for="cantidad">Número de preguntas</label>
+          <input id="cantidad" type="number" min="1" max="72" step="1" value="72" required inputmode="numeric" aria-describedby="ayuda-cantidad error-cantidad">
+          <div id="ayuda-cantidad" class="ayuda">Hay 72 preguntas disponibles. Puedes elegir entre 1 y 72.</div>
+          <p id="error-cantidad" class="error" hidden></p>
+        </div>
+        <button type="submit" class="principal">Comenzar</button>
+      </form>
+    </section>
 
-  <div id="info-container"></div>
-  <button id="start-btn">Comenzar</button>
+    <section id="ejercicio" class="panel" aria-labelledby="enunciado" hidden>
+      <div class="cabecera-pregunta">
+        <span id="contador" class="contador"></span>
+        <span id="puntuacion" aria-live="polite"></span>
+      </div>
+      <div class="progreso" role="progressbar" aria-label="Preguntas respondidas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="indicador-progreso"><div id="barra-progreso"></div></div>
+      <h2 id="enunciado" class="enunciado"></h2>
+      <div id="opciones" class="opciones" role="group" aria-label="Opciones de respuesta"></div>
+      <div id="retroalimentacion" class="retroalimentacion" tabindex="-1" hidden>
+        <h3 id="estado-respuesta"></h3>
+        <p id="solucion"></p>
+        <p id="explicacion"></p>
+      </div>
+      <div class="acciones"><button id="siguiente" class="principal" type="button" hidden>Siguiente pregunta</button></div>
+    </section>
 
-  <div id="quiz-container" class="question-container">
-      <div id="question-counter"></div>
-  </div>
+    <section id="fin" class="panel" aria-labelledby="titulo-fin" hidden>
+      <h2 id="titulo-fin">Ejercicio finalizado</h2>
+      <p id="resultado" class="resultado" aria-live="polite"></p>
+      <button id="reiniciar" class="principal" type="button">Volver a empezar</button>
+    </section>
+  </main>
 
-  <button id="next-btn">Siguiente</button>
-  <button id="restart-btn">Reiniciar</button>
-
-<script>
-
-// Fisher–Yates
-function shuffle(array) {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
+  <script>
+    'use strict';
+    // Banco de preguntas integrado a partir de las dos versiones originales.
+    // Las explicaciones aparecen solo después de seleccionar una respuesta.
+    const bancoPreguntas = [
+  {
+    "texto": "Si permitimos que el alumnado use calculadoras en los exámenes, entonces finalmente dejarán de aprender matemáticas básicas, lo que llevará a una disminución general en la inteligencia.",
+    "opciones": {
+      "a": "Falacia de la pendiente resbaladiza",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se encadenan consecuencias cada vez más graves sin justificar que el primer paso tenga que producir necesariamente los siguientes."
+  },
+  {
+    "texto": "No deberías escuchar el argumento de Marta sobre el cambio climático porque nunca terminó su grado universitario.",
+    "opciones": {
+      "a": "Falacia ad hominem",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se desacredita el argumento por los estudios de quien lo presenta, sin examinar sus razones."
+  },
+  {
+    "texto": "Si el universo no tuviera un propósito, la vida sería algo sin sentido. Por lo tanto, el universo debe tener un propósito.",
+    "opciones": {
+      "a": "Falacia ad consequentiam",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se afirma una conclusión porque se considera inaceptable o indeseable lo que sucedería si fuera falsa."
+  },
+  {
+    "texto": "La empresa asegura que su política de horarios es la mejor. Cuando un trabajador pide razones, su jefe responde: «Tienes que reconocer que es la mejor; si no estás de acuerdo, te despediremos».",
+    "opciones": {
+      "a": "Falacia ad baculum",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se intenta imponer la aceptación de una afirmación mediante una amenaza, en lugar de ofrecer pruebas."
+  },
+  {
+    "texto": "Las fotografías obtenidas desde el espacio y las mediciones de la curvatura terrestre aportan pruebas independientes de que la Tierra tiene una forma aproximadamente esférica.",
+    "opciones": {
+      "a": "Falacia ad verecundiam",
+      "b": "No es una falacia",
+      "c": "Falacia ad baculum"
+    },
+    "respuesta": "b",
+    "explicacion": "La conclusión se apoya en observaciones y mediciones pertinentes, no en una apelación falaz."
+  },
+  {
+    "texto": "El aceite flota sobre el agua porque su densidad es menor, siempre que los dos líquidos no se mezclen. Podemos comprobarlo al verterlos en un mismo recipiente.",
+    "opciones": {
+      "a": "Falacia ad ignorantiam",
+      "b": "No es una falacia",
+      "c": "Falacia de la pendiente resbaladiza"
+    },
+    "respuesta": "b",
+    "explicacion": "Se ofrece una explicación física pertinente del fenómeno observado."
+  },
+  {
+    "texto": "Debemos seguir usando este libro para nuestro curso porque siempre se ha utilizado en esta universidad durante los últimos 50 años.",
+    "opciones": {
+      "a": "Falacia ad antiquitatem",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se defiende el uso de un libro solo por la antigüedad de la costumbre, sin valorar sus méritos actuales."
+  },
+  {
+    "texto": "El famoso actor Juan Pérez dice que este suplemento es efectivo para perder peso, así que debe ser cierto.",
+    "opciones": {
+      "a": "Falacia ad verecundiam",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La fama de un actor no constituye una prueba de la eficacia de un suplemento."
+  },
+  {
+    "texto": "Desde que se construyó esa nueva torre de telefonía móvil, he tenido dolores de cabeza. La torre debe ser la causa.",
+    "opciones": {
+      "a": "Falacia post hoc ergo propter hoc",
+      "b": "Falacia ad ignorantiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Que los dolores aparezcan después de construir la torre no demuestra que esta sea su causa."
+  },
+  {
+    "texto": "Dios existe porque es el ser todopoderoso que creó el universo, y sabemos que creó el universo porque Dios existe.",
+    "opciones": {
+      "a": "Falacia de la petición de principio",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La explicación da por supuesta la existencia de Dios para demostrar esa misma existencia: el argumento es circular."
+  },
+  {
+    "texto": "Los fósiles y los cambios observados en poblaciones de bacterias a lo largo de varias generaciones proporcionan pruebas a favor de la evolución de los seres vivos.",
+    "opciones": {
+      "a": "Falacia de la generalización apresurada",
+      "b": "No es una falacia",
+      "c": "Falacia ad baculum"
+    },
+    "respuesta": "b",
+    "explicacion": "Se presentan observaciones científicas relevantes como pruebas de un proceso evolutivo."
+  },
+  {
+    "texto": "Las notas obtenidas en una prueba de acceso a la universidad no bastan, por sí solas, para establecer diferencias en la capacidad intelectual general entre hombres y mujeres, porque el rendimiento académico depende de diversos factores.",
+    "opciones": {
+      "a": "Falacia ad hominem",
+      "b": "No es una falacia",
+      "c": "Falacia ad ignorantiam"
+    },
+    "respuesta": "b",
+    "explicacion": "Se advierte correctamente que las notas académicas, por sí solas, no permiten extraer esa conclusión sobre inteligencia."
+  },
+  {
+    "texto": "Conocí a dos personas de Zinzalandia y ambas fueron groseras, así que la gente de ese país debe ser maleducada.",
+    "opciones": {
+      "a": "Falacia de la generalización apresurada",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se atribuye a toda la población de un país una característica observada en solo dos personas."
+  },
+  {
+    "texto": "Debes perdonarme el alquiler este mes. Estoy pasando por una situación muy difícil con mi pareja y me he gastado todo en flores para que no me deje.",
+    "opciones": {
+      "a": "Falacia ad misericordiam",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se pide perdonar una deuda apelando a la situación personal, sin ofrecer una razón que justifique la conclusión exigida."
+  },
+  {
+    "texto": "No puedes criticarme por no reciclar cuando tú mismo conduces un coche que contamina mucho.",
+    "opciones": {
+      "a": "Falacia tu quoque",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se responde a una crítica señalando una supuesta incoherencia de quien la hace, sin examinar el argumento."
+  },
+  {
+    "texto": "Nadie ha podido demostrar que las pirámides de Egipto no las hicieron los extraterrestres, así que seguro que ayudaron a construirlas.",
+    "opciones": {
+      "a": "Falacia ad ignorantiam",
+      "b": "Falacia de la generalización apresurada",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se pretende probar una afirmación porque nadie ha demostrado que sea falsa."
+  },
+  {
+    "texto": "Eddy Merckx suele figurar entre los mejores ciclistas de la historia porque su palmarés incluye cinco victorias en el Tour de Francia, cinco en el Giro de Italia y numerosos triunfos en carreras clásicas.",
+    "opciones": {
+      "a": "Falacia ad hominem",
+      "b": "No es una falacia",
+      "c": "Falacia ad baculum"
+    },
+    "respuesta": "b",
+    "explicacion": "La valoración se sustenta en resultados deportivos concretos; puede discutirse, pero no se basa en una falacia de las propuestas."
+  },
+  {
+    "texto": "La temperatura de ebullición del agua varía con la presión atmosférica, como se puede demostrar hirviendo agua a distintas alturas.",
+    "opciones": {
+      "a": "Falacia ad ignorantiam",
+      "b": "No es una falacia",
+      "c": "Falacia ad populum"
+    },
+    "respuesta": "b",
+    "explicacion": "Se describe una relación física comprobable mediante observaciones y experimentos."
+  },
+  {
+    "texto": "Comparar únicamente los índices de delincuencia de territorios con y sin pena de muerte no basta para saber si ese castigo reduce los delitos: habría que tener en cuenta otros factores que también pueden influir.",
+    "opciones": {
+      "a": "Falacia de la generalización apresurada",
+      "b": "No es una falacia",
+      "c": "Falacia ad baculum"
+    },
+    "respuesta": "b",
+    "explicacion": "Se señala una limitación metodológica real: una comparación simple no basta para establecer una relación causal."
+  },
+  {
+    "texto": "Se ha vuelto a agotar en las tiendas el último modelo de Leloxphone, claramente debe ser el mejor teléfono jamás inventado.",
+    "opciones": {
+      "a": "Falacia ad populum",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se confunde la popularidad o el éxito comercial de un producto con una prueba de su superioridad."
+  },
+  {
+    "texto": "Mi primo dice que la sal derrite el hielo, pero es mentira porque dejó de estudiar en 3º de la ESO.",
+    "opciones": {
+      "a": "Falacia ad hominem",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se rechaza una afirmación por el nivel de estudios de quien la sostiene, en lugar de evaluar las pruebas."
+  },
+  {
+    "texto": "La propuesta de reforma educativa de la ministra de Educación no puede ser válida. Cuando era estudiante, ella sacaba muy malas notas, así que sus argumentos actuales no merecen atención.",
+    "opciones": {
+      "a": "Falacia ad hominem",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Las antiguas notas de la ministra no demuestran que los argumentos de su propuesta sean incorrectos."
+  },
+  {
+    "texto": "No puedes fiarte de lo que dice Ana sobre política: no tiene ni pareja ni amigos.",
+    "opciones": {
+      "a": "Falacia ad hominem",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se utiliza una circunstancia de la vida privada para desacreditar lo que alguien sostiene sobre política."
+  },
+  {
+    "texto": "El argumento de Pablo sobre el reciclaje no vale, porque siempre va vestido como un vagabundo.",
+    "opciones": {
+      "a": "Falacia ad hominem",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La forma de vestir de Pablo no afecta a la validez de su argumento sobre reciclaje."
+  },
+  {
+    "texto": "La Coca-Cola debe tener más calidad que la Pepsi-Cola porque es la que más se vende. Si tanta gente la compra, necesariamente será mejor.",
+    "opciones": {
+      "a": "Falacia ad populum",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Las ventas de una marca no prueban por sí solas que sus productos tengan mayor calidad."
+  },
+  {
+    "texto": "La religión correcta es el cristianismo porque es la que tiene más seguidores.",
+    "opciones": {
+      "a": "Falacia ad populum",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "El número de seguidores de una religión no determina que sus creencias sean verdaderas."
+  },
+  {
+    "texto": "Este vídeo es cierto porque lo han compartido miles de personas en TikTok.",
+    "opciones": {
+      "a": "Falacia ad populum",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La difusión masiva de un vídeo no demuestra que su contenido sea verdadero."
+  },
+  {
+    "texto": "El horóscopo funciona porque todo el mundo lo lee en las revistas.",
+    "opciones": {
+      "a": "Falacia ad populum",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Que mucha gente consulte el horóscopo no demuestra que sus predicciones funcionen."
+  },
+  {
+    "texto": "La Coca-Cola es más saludable que la Pepsi-Cola porque es la bebida favorita de Fernando Alonso, que es un deportista famoso.",
+    "opciones": {
+      "a": "Falacia ad verecundiam",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La preferencia personal de un deportista no es una prueba de cuál bebida es más saludable."
+  },
+  {
+    "texto": "La existencia de Dios tiene que estar demostrada porque un científico muy prestigioso declaró en una entrevista que creía en Dios.",
+    "opciones": {
+      "a": "Falacia ad verecundiam",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La opinión de una persona prestigiosa no demuestra por sí sola una afirmación ajena a sus investigaciones."
+  },
+  {
+    "texto": "Este medicamento tiene que ser eficaz y seguro porque lo recomienda una influencer muy famosa, aunque ella no tenga formación médica.",
+    "opciones": {
+      "a": "Falacia ad verecundiam",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La fama en las redes sociales no sustituye las pruebas científicas sobre eficacia y seguridad médica."
+  },
+  {
+    "texto": "Esta teoría sobre nutrición debe ser correcta porque la defendió un premio Nobel de Literatura en una entrevista de televisión.",
+    "opciones": {
+      "a": "Falacia ad verecundiam",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Un premio literario no convierte a su ganador en una autoridad sobre nutrición."
+  },
+  {
+    "texto": "Tienes que tomarte la sopa, porque si no lo haces, probarás mi zapatilla.",
+    "opciones": {
+      "a": "Falacia ad baculum",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se pretende conseguir obediencia mediante la amenaza de un castigo."
+  },
+  {
+    "texto": "Tu nuevo sueldo es el más justo. Si no lo aceptas, no te renovaremos el contrato.",
+    "opciones": {
+      "a": "Falacia ad baculum",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La amenaza de no renovar el contrato no demuestra que el sueldo ofrecido sea justo."
+  },
+  {
+    "texto": "Más te vale estar de acuerdo con este informe, si no quieres perder el bonus de este mes.",
+    "opciones": {
+      "a": "Falacia ad baculum",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se intenta forzar el acuerdo mediante una amenaza económica, no mediante razones sobre el informe."
+  },
+  {
+    "texto": "Ese dictador tiene razón, porque quien lo contradice acaba en la cárcel.",
+    "opciones": {
+      "a": "Falacia ad baculum",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La posibilidad de ir a la cárcel por contradecir al dictador no demuestra que este tenga razón."
+  },
+  {
+    "texto": "Los extraterrestres han visitado la Tierra. No puedes demostrar que no es así.",
+    "opciones": {
+      "a": "Falacia ad ignorantiam",
+      "b": "Falacia tu quoque",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La imposibilidad de refutar una visita extraterrestre no es una prueba de que se haya producido."
+  },
+  {
+    "texto": "Nadie ha conseguido demostrar que Dios no existe. Por tanto, está demostrado que Dios existe.",
+    "opciones": {
+      "a": "Falacia ad ignorantiam",
+      "b": "Falacia tu quoque",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "No haber demostrado la inexistencia de algo no equivale a haber demostrado su existencia."
+  },
+  {
+    "texto": "Las sirenas existen porque nadie ha demostrado que no vivan en lo más profundo del océano.",
+    "opciones": {
+      "a": "Falacia ad ignorantiam",
+      "b": "Falacia tu quoque",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La ausencia de pruebas en contra no establece que existan sirenas."
+  },
+  {
+    "texto": "Como no me has enviado ninguna fotografía de los deberes terminados, estoy seguro de que no has hecho ni uno solo, aunque no tenga otras pruebas.",
+    "opciones": {
+      "a": "Falacia ad ignorantiam",
+      "b": "Falacia tu quoque",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La falta de fotografías no permite afirmar con certeza que los deberes no se hayan hecho."
+  },
+  {
+    "texto": "No puedes decir que fumar es malo si tú mismo fumas.",
+    "opciones": {
+      "a": "Falacia tu quoque",
+      "b": "Falacia ad ignorantiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Que alguien fume no refuta su afirmación de que fumar es perjudicial."
+  },
+  {
+    "texto": "Un padre no puede aconsejar a su hijo no beber alcohol si él mismo bebe cada día.",
+    "opciones": {
+      "a": "Falacia tu quoque",
+      "b": "Falacia ad ignorantiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La conducta del padre no basta para invalidar su consejo sobre el consumo de alcohol."
+  },
+  {
+    "texto": "Tú no tienes derecho a decirme que estudie si tú no terminaste tu carrera.",
+    "opciones": {
+      "a": "Falacia tu quoque",
+      "b": "Falacia ad ignorantiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "No haber acabado una carrera no invalida por sí solo un consejo sobre la conveniencia de estudiar."
+  },
+  {
+    "texto": "¿Cómo vas a hablarme de ser puntual si siempre llegas tarde los lunes?",
+    "opciones": {
+      "a": "Falacia tu quoque",
+      "b": "Falacia ad ignorantiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La impuntualidad de quien habla no demuestra que sus observaciones sobre puntualidad sean falsas."
+  },
+  {
+    "texto": "Tienes que reconocer que mi trabajo está bien hecho, aunque contenga errores, porque he pasado unos días muy difíciles y me ha costado mucho terminarlo.",
+    "opciones": {
+      "a": "Falacia ad misericordiam",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se pide aceptar que el trabajo es correcto apelando al sufrimiento personal en lugar de valorar sus errores."
+  },
+  {
+    "texto": "Profe, tiene que cambiarme la nota de este examen y ponerme aprobado porque si no perderé la beca.",
+    "opciones": {
+      "a": "Falacia ad misericordiam",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La posible pérdida de una beca no demuestra que las respuestas del examen sean suficientes para aprobar."
+  },
+  {
+    "texto": "No me suspendas este examen, aunque mis respuestas sean incorrectas, porque mi padre se enfadará conmigo y no me dejará salir de casa durante semanas.",
+    "opciones": {
+      "a": "Falacia ad misericordiam",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Las consecuencias personales de suspender no convierten en correctas las respuestas equivocadas."
+  },
+  {
+    "texto": "Tienes que dejarme entrar al cine sin pagar, es mi cumpleaños y todos mis amigos me han dejado plantado.",
+    "opciones": {
+      "a": "Falacia ad misericordiam",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se pide entrar gratis apelando a la compasión, sin justificar por qué correspondería esa excepción."
+  },
+  {
+    "texto": "Las prácticas médicas de los curanderos son mejores porque se han usado durante miles de años.",
+    "opciones": {
+      "a": "Falacia ad antiquitatem",
+      "b": "Falacia ad verecundiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Que una práctica se haya usado durante siglos no demuestra que sea mejor ni más eficaz."
+  },
+  {
+    "texto": "La institución del matrimonio debe ser siempre entre un hombre y una mujer porque así ha sido tradicionalmente.",
+    "opciones": {
+      "a": "Falacia ad antiquitatem",
+      "b": "Falacia ad verecundiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se defiende una norma únicamente porque se considera tradicional."
+  },
+  {
+    "texto": "Tenemos que escribir a mano los exámenes porque siempre se ha hecho así.",
+    "opciones": {
+      "a": "Falacia ad antiquitatem",
+      "b": "Falacia ad verecundiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se considera obligatorio mantener un procedimiento solo porque siempre se ha utilizado."
+  },
+  {
+    "texto": "Esta lengua es la más correcta porque es la que se ha enseñado desde hace siglos.",
+    "opciones": {
+      "a": "Falacia ad antiquitatem",
+      "b": "Falacia ad verecundiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se atribuye mayor corrección a una lengua por su antigüedad en la enseñanza."
+  },
+  {
+    "texto": "Los malos tratos en el hogar son cosa de extranjeros. Esta semana he oído hablar de tres casos en los que los agresores eran extranjeros, así que está claro que ese problema es propio de ellos.",
+    "opciones": {
+      "a": "Falacia de la generalización apresurada",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se generaliza injustificadamente a un colectivo a partir de unos pocos casos."
+  },
+  {
+    "texto": "Una persona que conozco empezó fumando cannabis y años después consumió heroína. Por tanto, todas las personas que prueben el cannabis acabarán consumiendo heroína.",
+    "opciones": {
+      "a": "Falacia de la generalización apresurada",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se extiende a todas las personas lo que ocurrió en un único caso particular."
+  },
+  {
+    "texto": "Conozco a tres adolescentes y todos están enganchados al móvil. Esta generación está perdida.",
+    "opciones": {
+      "a": "Falacia de la generalización apresurada",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Tres adolescentes no constituyen una muestra suficiente para juzgar a toda una generación."
+  },
+  {
+    "texto": "El profesorado de este centro no hace nada. El otro día dos profesores llegaron tarde.",
+    "opciones": {
+      "a": "Falacia de la generalización apresurada",
+      "b": "Falacia ad populum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La tardanza de dos docentes no demuestra nada sobre el trabajo de todo el profesorado."
+  },
+  {
+    "texto": "Ver televisión causa que se te estropee la vista. Mi abuelo empezó a ver mal justo después de comprar un televisor.",
+    "opciones": {
+      "a": "Falacia post hoc ergo propter hoc",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "El deterioro de la vista después de comprar un televisor no demuestra que el aparato lo causara."
+  },
+  {
+    "texto": "Justo cuando mi vecina comenzó a jugar al dominó, su pareja le abandonó. Alguna relación tuvo que haber.",
+    "opciones": {
+      "a": "Falacia post hoc ergo propter hoc",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La coincidencia temporal entre dos hechos no basta para afirmar que uno causó el otro."
+  },
+  {
+    "texto": "Me puse esta camiseta de la suerte y ganamos el partido. ¡Está claro que da buena suerte!",
+    "opciones": {
+      "a": "Falacia post hoc ergo propter hoc",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Ganar después de ponerse una camiseta no prueba que la camiseta haya provocado la victoria."
+  },
+  {
+    "texto": "Desde que pusimos esa planta en casa, hemos discutido más. Esa planta trae malas energías.",
+    "opciones": {
+      "a": "Falacia post hoc ergo propter hoc",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Que las discusiones aumentaran después de comprar la planta no demuestra que esta las causara."
+  },
+  {
+    "texto": "Si se legaliza el cannabis, la gente pensará que todas las drogas son inofensivas; después, todo el mundo empezará a consumirlas y finalmente la sociedad acabará hundiéndose.",
+    "opciones": {
+      "a": "Falacia de la pendiente resbaladiza",
+      "b": "Falacia ad consequentiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se presenta una cadena de efectos extremos sin pruebas suficientes de que cada paso conduzca al siguiente."
+  },
+  {
+    "texto": "Si permitimos el uso de teléfonos móviles en las escuelas, pronto el alumnado no prestará atención, fracasará y la sociedad será un desastre.",
+    "opciones": {
+      "a": "Falacia de la pendiente resbaladiza",
+      "b": "Falacia ad consequentiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se encadenan consecuencias negativas supuestamente inevitables sin justificar cada transición."
+  },
+  {
+    "texto": "Si empiezo a faltar a clase un par de días, acabaré abandonando los estudios y viviendo bajo un puente.",
+    "opciones": {
+      "a": "Falacia de la pendiente resbaladiza",
+      "b": "Falacia ad consequentiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se pasa de faltar un par de días a acabar sin hogar mediante una secuencia de consecuencias no demostradas."
+  },
+  {
+    "texto": "Si permitimos que las personas trabajen desde casa, dejarán de hablar con sus compañeros; después perderán sus habilidades sociales y, dentro de unos años, nadie sabrá relacionarse con los demás.",
+    "opciones": {
+      "a": "Falacia de la pendiente resbaladiza",
+      "b": "Falacia ad consequentiam",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se atribuyen consecuencias sociales extremas al teletrabajo sin demostrar que los pasos intermedios sean inevitables."
+  },
+  {
+    "texto": "El cambio climático no puede ser real porque, si lo fuera, tendríamos que modificar profundamente nuestra forma de vida, y las consecuencias de aceptarlo serían demasiado incómodas.",
+    "opciones": {
+      "a": "Falacia ad consequentiam",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se rechaza la realidad de un fenómeno por las consecuencias incómodas de aceptarlo, no por las pruebas disponibles."
+  },
+  {
+    "texto": "Mi amigo no puede haber suspendido la oposición porque, si fuera verdad, tendría que renunciar al trabajo que desea desde hace años y eso sería una desgracia para él.",
+    "opciones": {
+      "a": "Falacia ad consequentiam",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se niega un hecho por las consecuencias tristes que tendría para alguien si fuera verdadero."
+  },
+  {
+    "texto": "Debe existir una vida después de la muerte, porque si no, vivir sería inútil.",
+    "opciones": {
+      "a": "Falacia ad consequentiam",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se afirma una creencia porque se considera insoportable la alternativa de que fuese falsa."
+  },
+  {
+    "texto": "No creo que haya corrupción en mi partido, porque si la hubiera, me sentiría totalmente traicionado.",
+    "opciones": {
+      "a": "Falacia ad consequentiam",
+      "b": "Falacia ad baculum",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se niega la posible corrupción porque reconocerla produciría una sensación personal de traición."
+  },
+  {
+    "texto": "Leer libros aumenta siempre la inteligencia porque la lectura es, por definición, una actividad que vuelve más inteligente a quien la practica.",
+    "opciones": {
+      "a": "Falacia de la petición de principio",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La premisa repite con otras palabras la conclusión que pretende demostrar: es un razonamiento circular."
+  },
+  {
+    "texto": "Todos los sueños contienen mensajes ocultos sobre nuestra vida porque, aunque no comprendamos lo que soñamos, en el fondo cada sueño siempre esconde un mensaje.",
+    "opciones": {
+      "a": "Falacia de la petición de principio",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Que los sueños tengan mensajes ocultos se usa como premisa para defender que todos los sueños tienen mensajes ocultos."
+  },
+  {
+    "texto": "El fútbol es el deporte más emocionante porque ningún otro deporte tiene la emoción del fútbol.",
+    "opciones": {
+      "a": "Falacia de la petición de principio",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "Se afirma que el fútbol es el más emocionante porque supuestamente ningún otro resulta tan emocionante: se repite la conclusión."
+  },
+  {
+    "texto": "Este reglamento es justo porque todas sus normas son justas; y sabemos que esas normas son justas precisamente porque pertenecen a un reglamento justo.",
+    "opciones": {
+      "a": "Falacia de la petición de principio",
+      "b": "Falacia ad hominem",
+      "c": "No es una falacia"
+    },
+    "respuesta": "a",
+    "explicacion": "La justicia del reglamento se justifica por sus normas y la de las normas por el mismo reglamento."
   }
-  return array;
-}
+];
 
-const data = {
-"preguntas": [
+    function barajar(elementos) {
+      for (let i = elementos.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [elementos[i], elementos[j]] = [elementos[j], elementos[i]];
+      }
+      return elementos;
+    }
 
-/* ====================== 72 PREGUNTAS COMPLETAS ====================== */
+    const inicio = document.getElementById('inicio');
+    const ejercicio = document.getElementById('ejercicio');
+    const fin = document.getElementById('fin');
+    const formulario = document.getElementById('formulario-inicio');
+    const cantidad = document.getElementById('cantidad');
+    const errorCantidad = document.getElementById('error-cantidad');
+    const contador = document.getElementById('contador');
+    const puntuacion = document.getElementById('puntuacion');
+    const enunciado = document.getElementById('enunciado');
+    const opciones = document.getElementById('opciones');
+    const retroalimentacion = document.getElementById('retroalimentacion');
+    const estadoRespuesta = document.getElementById('estado-respuesta');
+    const solucion = document.getElementById('solucion');
+    const explicacion = document.getElementById('explicacion');
+    const siguiente = document.getElementById('siguiente');
+    const indicadorProgreso = document.getElementById('indicador-progreso');
+    const barraProgreso = document.getElementById('barra-progreso');
+    const resultado = document.getElementById('resultado');
+    const reiniciar = document.getElementById('reiniciar');
 
-{
-"texto": "Si permitimos que el alumnado use calculadoras en los exámenes, entonces finalmente dejarán de aprender matemáticas básicas, lo que llevará a una disminución general en la inteligencia.",
-"opciones": { "a": "Falacia de la pendiente resbaladiza", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "No deberías escuchar el argumento de Marta sobre el cambio climático porque nunca terminó su grado universitario.",
-"opciones": { "a": "Falacia ad hominem", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Si el universo no tuviera un propósito, la vida sería algo sin sentido. Por lo tanto, el universo debe tener un propósito.",
-"opciones": { "a": "Falacia ad consequentiam", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Debes estar de acuerdo con la política de la empresa sobre los horarios de trabajo, son los mejores. O te despiden.",
-"opciones": { "a": "Falacia ad baculum", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "La forma esférica de la Tierra se demuestra mediante observaciones directas desde el espacio y también viajando en línea recta alrededor del planeta.",
-"opciones": { "a": "Falacia ad verecundiam", "b": "No es una falacia", "c": "Falacia ad baculum" },
-"respuesta": "b"
-},
-{
-"texto": "La densidad del aceite es menor que la del agua, lo cual se demuestra al ver que el aceite flota cuando ambos líquidos se combinan.",
-"opciones": { "a": "Falacia ad ignorantiam", "b": "No es una falacia", "c": "Falacia de la pendiente resbaladiza" },
-"respuesta": "b"
-},
-{
-"texto": "Debemos seguir usando este libro para nuestro curso porque siempre se ha utilizado en esta universidad durante los últimos 50 años.",
-"opciones": { "a": "Falacia ad antiquitatem", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "El famoso actor Juan Pérez dice que este suplemento es efectivo para perder peso, así que debe ser cierto.",
-"opciones": { "a": "Falacia ad verecundiam", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Desde que se construyó esa nueva torre de telefonía móvil, he tenido dolores de cabeza. La torre debe ser la causa.",
-"opciones": { "a": "Post hoc ergo propter hoc", "b": "Falacia ad ignorantiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Sabemos que Dios existe porque para algo es un Ser Todopoderoso.",
-"opciones": { "a": "Petición de principio", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
+    let seleccionadas = [];
+    let indiceActual = 0;
+    let aciertos = 0;
+    let respondida = false;
 
-{
-"texto": "La teoría de la evolución es fácil de demostrar, viendo los fósiles o viendo cómo evolucionan bacterias en una placa de Petri.",
-"opciones": { "a": "Generalización apresurada", "b": "No es una falacia", "c": "Falacia ad baculum" },
-"respuesta": "b"
-},
-{
-"texto": "No existen diferencias significativas en la capacidad intelectual general entre hombres y mujeres, como puede verse en las notas medias de Selectividad.",
-"opciones": { "a": "Falacia ad hominem", "b": "No es una falacia", "c": "Falacia ad ignorantiam" },
-"respuesta": "b"
-},
-{
-"texto": "Conocí a dos personas de Zinzalandia y ambas fueron groseras, así que la gente de ese país debe ser maleducada.",
-"opciones": { "a": "Generalización apresurada", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Debes perdonarme el alquiler este mes. Estoy pasando por una situación muy difícil con mi pareja y me he gastado todo en flores para que no me deje.",
-"opciones": { "a": "Falacia ad misericordiam", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "No puedes criticarme por no reciclar cuando tú mismo conduces un coche que contamina mucho.",
-"opciones": { "a": "Tu quoque", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Nadie ha podido demostrar que las pirámides de Egipto no las hicieron los extraterrestres, así que seguro que ayudaron a construirlas.",
-"opciones": { "a": "Falacia ad ignorantiam", "b": "Generalización apresurada", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "Eddy Merckx es considerado el mejor ciclista de la historia debido a que es el que más y mejores victorias tiene.",
-"opciones": { "a": "Falacia ad hominem", "b": "No es una falacia", "c": "Falacia ad baculum" },
-"respuesta": "b"
-},
-{
-"texto": "La temperatura de ebullición del agua varía con la presión atmosférica, como se demuestra hirviendo agua a distintas alturas.",
-"opciones": { "a": "Falacia ad ignorantiam", "b": "No es una falacia", "c": "Falacia ad populum" },
-"respuesta": "b"
-},
-{
-"texto": "La pena de muerte no previene los delitos. En EE.UU. no hay diferencia entre las zonas con pena de muerte y las que no.",
-"opciones": { "a": "Generalización apresurada", "b": "No es una falacia", "c": "Falacia ad baculum" },
-"respuesta": "b"
-},
-{
-"texto": "Se ha vuelto a agotar el último modelo de Leloxphone. Claramente debe ser el mejor teléfono jamás inventado.",
-"opciones": { "a": "Falacia ad populum", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "Mi primo dice que la sal derrite el hielo, pero es mentira porque dejó de estudiar en 3º de la ESO.",
-"opciones": { "a": "Falacia ad hominem", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "La propuesta de reforma educativa de la ministra no puede ser válida. Sacaba muy malas notas.",
-"opciones": { "a": "Falacia ad hominem", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "No puedes fiarte de lo que dice Ana sobre política: no tiene pareja ni amigos.",
-"opciones": { "a": "Falacia ad hominem", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "El argumento de Pablo sobre reciclaje no vale porque siempre va vestido como un vagabundo.",
-"opciones": { "a": "Falacia ad hominem", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "La Coca-Cola es mejor que la Pepsi porque es la más vendida.",
-"opciones": { "a": "Falacia ad populum", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "La religión correcta es el cristianismo porque tiene más seguidores.",
-"opciones": { "a": "Falacia ad populum", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Este vídeo es cierto porque lo han compartido miles de personas en TikTok.",
-"opciones": { "a": "Falacia ad populum", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "El horóscopo funciona porque todo el mundo lo lee.",
-"opciones": { "a": "Falacia ad populum", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "La Coca-Cola es mejor porque es la favorita de Fernando Alonso.",
-"opciones": { "a": "Falacia ad verecundiam", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Dios existe porque Marie Curie creía en Dios.",
-"opciones": { "a": "Falacia ad verecundiam", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Este medicamento es bueno porque lo recomendó una influencer.",
-"opciones": { "a": "Falacia ad verecundiam", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Esta teoría debe ser cierta porque la dijo un premio Nobel.",
-"opciones": { "a": "Falacia ad verecundiam", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "Tienes que tomarte la sopa o probarás mi zapatilla.",
-"opciones": { "a": "Falacia ad baculum", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Tu sueldo es justo. Si no lo aceptas, no te renovamos.",
-"opciones": { "a": "Falacia ad baculum", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Más te vale aceptar este informe si quieres el bonus.",
-"opciones": { "a": "Falacia ad baculum", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Ese dictador tiene razón porque quien lo contradice acaba en la cárcel.",
-"opciones": { "a": "Falacia ad baculum", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "Los extraterrestres han visitado la Tierra. No puedes demostrar que no es así.",
-"opciones": { "a": "Falacia ad ignorantiam", "b": "Falacia tu quoque", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Dios existe porque nadie ha demostrado que no exista.",
-"opciones": { "a": "Falacia ad ignorantiam", "b": "Falacia tu quoque", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Las sirenas existen porque nadie ha demostrado que no vivan en el fondo del mar.",
-"opciones": { "a": "Falacia ad ignorantiam", "b": "Falacia tu quoque", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "No creo que hayas hecho los deberes porque no me has enseñado fotos.",
-"opciones": { "a": "Falacia ad ignorantiam", "b": "Falacia tu quoque", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "No puedes decir que fumar es malo si tú también fumas.",
-"opciones": { "a": "Falacia tu quoque", "b": "Falacia ad ignorantiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Un padre no puede aconsejar sobre el alcohol si él mismo bebe.",
-"opciones": { "a": "Falacia tu quoque", "b": "Falacia ad ignorantiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "No puedes decirme que estudie si tú no acabaste tu carrera.",
-"opciones": { "a": "Falacia tu quoque", "b": "Falacia ad ignorantiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "¿Cómo vas a hablar de puntualidad si siempre llegas tarde los lunes?",
-"opciones": { "a": "Falacia tu quoque", "b": "Falacia ad ignorantiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "Tienes que tomarte la sopa porque si no me voy a poner muy triste.",
-"opciones": { "a": "Falacia ad misericordiam", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Profe, apruébeme o perderé la beca.",
-"opciones": { "a": "Falacia ad misericordiam", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Si me suspendes, mi padre se enfadará conmigo.",
-"opciones": { "a": "Falacia ad misericordiam", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Déjame entrar gratis al cine, es mi cumpleaños y todos mis amigos me han dejado plantado.",
-"opciones": { "a": "Falacia ad misericordiam", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "Las prácticas médicas de los curanderos son mejores porque llevan miles de años.",
-"opciones": { "a": "Falacia ad antiquitatem", "b": "Falacia ad verecundiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "El matrimonio debe ser entre hombre y mujer porque siempre ha sido así.",
-"opciones": { "a": "Falacia ad antiquitatem", "b": "Falacia ad verecundiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Hay que escribir a mano los exámenes porque siempre se ha hecho así.",
-"opciones": { "a": "Falacia ad antiquitatem", "b": "Falacia ad verecundiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Esta lengua es la más correcta porque se enseña desde hace siglos.",
-"opciones": { "a": "Falacia ad antiquitatem", "b": "Falacia ad verecundiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "Los malos tratos son cosa de extranjeros. Tres casos este mes eran de hombres extranjeros.",
-"opciones": { "a": "Falacia de la generalización apresurada", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Los porros llevan a la heroína: mi vecino empezó fumando porros y ahora se inyecta heroína.",
-"opciones": { "a": "Falacia de la generalización apresurada", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Conozco a tres adolescentes enganchados al móvil. Esta generación está perdida.",
-"opciones": { "a": "Falacia de la generalización apresurada", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "El profesorado no hace nada. El otro día dos profesores llegaron tarde.",
-"opciones": { "a": "Falacia de la generalización apresurada", "b": "Falacia ad populum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "Ver televisión estropea la vista. Mi abuelo empezó a ver mal justo después de comprar una tele.",
-"opciones": { "a": "Falacia post hoc ergo propter hoc", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Mi vecina empezó a jugar al dominó y su pareja la abandonó. Alguna relación habrá.",
-"opciones": { "a": "Falacia post hoc ergo propter hoc", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Me puse esta camiseta de la suerte y ganamos. Está claro que da suerte.",
-"opciones": { "a": "Falacia post hoc ergo propter hoc", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Desde que tenemos esa planta discutimos más. Trae malas energías.",
-"opciones": { "a": "Falacia post hoc ergo propter hoc", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "Legalizar el cannabis hará que todo el mundo se drogue y la sociedad colapse.",
-"opciones": { "a": "Falacia de la pendiente resbaladiza", "b": "Falacia ad consequentiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Si permitimos móviles en clase, nadie prestará atención y la sociedad será un desastre.",
-"opciones": { "a": "Falacia de la pendiente resbaladiza", "b": "Falacia ad consequentiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Si falto un par de días, acabaré viviendo bajo un puente.",
-"opciones": { "a": "Falacia de la pendiente resbaladiza", "b": "Falacia ad consequentiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Si aceptamos teletrabajo, en unos años nadie sabrá relacionarse.",
-"opciones": { "a": "Falacia de la pendiente resbaladiza", "b": "Falacia ad consequentiam", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "El cambio climático no es real porque si lo fuera ya estaríamos en un apocalipsis.",
-"opciones": { "a": "Falacia ad consequentiam", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Esa persona no es homosexual porque su padre lo mataría.",
-"opciones": { "a": "Falacia ad consequentiam", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Debe existir vida después de la muerte porque si no, la vida sería inútil.",
-"opciones": { "a": "Falacia ad consequentiam", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "No creo que haya corrupción en mi partido porque si la hubiera me sentiría traicionado.",
-"opciones": { "a": "Falacia ad consequentiam", "b": "Falacia ad baculum", "c": "No es una falacia" },
-"respuesta": "a"
-},
-
-{
-"texto": "Leer libros te hace inteligente porque la gente inteligente lee libros.",
-"opciones": { "a": "Falacia de la petición de principio", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Los sueños tienen significados ocultos porque los mensajes importantes se comunican con símbolos.",
-"opciones": { "a": "Falacia de la petición de principio", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "El fútbol es el deporte más emocionante porque ningún otro tiene la emoción del fútbol.",
-"opciones": { "a": "Falacia de la petición de principio", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-},
-{
-"texto": "Esta decisión es justa porque hemos seguido un ideal de justicia.",
-"opciones": { "a": "Falacia de la petición de principio", "b": "Falacia ad hominem", "c": "No es una falacia" },
-"respuesta": "a"
-}
-
-]}; // FIN JSON
-
-
-/* ================= LÓGICA DEL JUEGO ================= */
-
-let preguntas = data.preguntas;
-let preguntasElegidas = [];
-let preguntaActual = 0;
-let correctas = 0;
-
-const quizContainer = document.getElementById('quiz-container');
-const nextButton = document.getElementById('next-btn');
-const restartButton = document.getElementById('restart-btn');
-const startButton = document.getElementById('start-btn');
-const infoContainer = document.getElementById('info-container');
-
-infoContainer.innerHTML = `<p>El ejercicio contiene <strong>${preguntas.length}</strong> preguntas. Podrás elegir cuántas usar.</p>`;
-startButton.style.display = 'block';
-
-startButton.addEventListener('click', function () {
-  let numPreguntas = prompt(`El ejercicio tiene ${preguntas.length} preguntas. ¿Cuántas deseas jugar?`, preguntas.length);
-  numPreguntas = parseInt(numPreguntas);
-
-  if (isNaN(numPreguntas) || numPreguntas < 1 || numPreguntas > preguntas.length) {
-    alert('Número no válido. Se jugarán todas las preguntas.');
-    numPreguntas = preguntas.length;
-  }
-
-  preguntasElegidas = shuffle([...preguntas]).slice(0, numPreguntas);
-  preguntaActual = 0;
-  correctas = 0;
-  startButton.style.display = 'none';
-  infoContainer.innerHTML = '';
-  mostrarPregunta();
-});
-
-function mostrarPregunta() {
-  if (preguntaActual < preguntasElegidas.length) {
-    quizContainer.innerHTML = `<div id="question-counter"></div>`;
-    const pregunta = preguntasElegidas[preguntaActual];
-
-    document.getElementById('question-counter').textContent =
-      `Pregunta ${preguntaActual + 1} de ${preguntasElegidas.length}`;
-
-    const titulo = document.createElement('h2');
-    titulo.textContent = pregunta.texto;
-    quizContainer.appendChild(titulo);
-
-    nextButton.style.display = 'none';
-    quizContainer.style.display = 'block';
-
-    let opcionesArray = Object.entries(pregunta.opciones)
-      .map(([key, texto]) => ({ key, texto }));
-    opcionesArray = shuffle(opcionesArray);
-
-    opcionesArray.forEach(opcionObj => {
-      const div = document.createElement('div');
-      div.classList.add('option');
-      div.textContent = opcionObj.texto;
-      div.dataset.valor = opcionObj.key;
-      div.onclick = function () { validarRespuesta(this, pregunta.respuesta); };
-      quizContainer.appendChild(div);
+    formulario.addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      const numero = Number(cantidad.value);
+      if (!cantidad.value.trim() || !Number.isInteger(numero) || numero < 1 || numero > bancoPreguntas.length) {
+        errorCantidad.textContent = `Introduce un número entero entre 1 y ${bancoPreguntas.length}.`;
+        errorCantidad.hidden = false;
+        cantidad.focus();
+        return;
+      }
+      errorCantidad.hidden = true;
+      seleccionadas = barajar([...bancoPreguntas]).slice(0, numero);
+      indiceActual = 0;
+      aciertos = 0;
+      inicio.hidden = true;
+      fin.hidden = true;
+      ejercicio.hidden = false;
+      mostrarPregunta();
     });
 
-  } else {
-    quizContainer.innerHTML =
-      `<h2>¡Ejercicio finalizado!</h2><p>Has acertado ${correctas} de ${preguntasElegidas.length} preguntas.</p>`;
-    nextButton.style.display = 'none';
-    restartButton.style.display = 'block';
-  }
-}
+    function actualizarProgreso() {
+      const respondidas = indiceActual + (respondida ? 1 : 0);
+      const porcentaje = Math.round(100 * respondidas / seleccionadas.length);
+      indicadorProgreso.setAttribute('aria-valuenow', String(porcentaje));
+      barraProgreso.style.width = porcentaje + '%';
+      puntuacion.textContent = `Aciertos: ${aciertos}`;
+    }
 
-function validarRespuesta(elemento, correcta) {
-  let opciones = document.querySelectorAll('.option');
-  opciones.forEach(op => op.style.pointerEvents = 'none');
+    function mostrarPregunta() {
+      respondida = false;
+      const pregunta = seleccionadas[indiceActual];
+      contador.textContent = `Pregunta ${indiceActual + 1} de ${seleccionadas.length}`;
+      enunciado.textContent = pregunta.texto;
+      opciones.replaceChildren();
+      retroalimentacion.hidden = true;
+      retroalimentacion.className = 'retroalimentacion';
+      siguiente.hidden = true;
+      actualizarProgreso();
 
-  if (elemento.dataset.valor === correcta) {
-    elemento.classList.add('correct');
-    correctas++;
-  } else {
-    elemento.classList.add('incorrect');
-    let bien = document.querySelector(`.option[data-valor="${correcta}"]`);
-    if (bien) bien.classList.add('correct');
-  }
-  nextButton.style.display = 'block';
-}
+      const alternativas = barajar(Object.entries(pregunta.opciones));
+      for (const [clave, texto] of alternativas) {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'opcion';
+        boton.textContent = texto;
+        boton.dataset.clave = clave;
+        boton.addEventListener('click', () => corregir(boton, pregunta));
+        opciones.appendChild(boton);
+      }
+      opciones.firstElementChild.focus();
+    }
 
-nextButton.onclick = function () {
-  preguntaActual++;
-  mostrarPregunta();
-};
+    function corregir(elegida, pregunta) {
+      if (respondida) return;
+      respondida = true;
+      const esCorrecta = elegida.dataset.clave === pregunta.respuesta;
+      if (esCorrecta) aciertos++;
 
-restartButton.onclick = function () {
-  restartButton.style.display = 'none';
-  startButton.style.display = 'none';
-  preguntaActual = 0;
-  correctas = 0;
-  infoContainer.innerHTML = `<p>El ejercicio contiene <strong>${preguntas.length}</strong> preguntas.</p>`;
-  startButton.style.display = 'block';
-  quizContainer.style.display = 'none';
-  quizContainer.innerHTML = '';
-};
+      for (const boton of opciones.querySelectorAll('button')) {
+        boton.disabled = true;
+        if (boton.dataset.clave === pregunta.respuesta) boton.classList.add('correcta');
+        if (boton === elegida && !esCorrecta) boton.classList.add('incorrecta');
+      }
+      estadoRespuesta.textContent = esCorrecta ? 'Respuesta correcta' : 'Respuesta incorrecta';
+      solucion.textContent = 'Solución: ' + pregunta.opciones[pregunta.respuesta] + '.';
+      explicacion.textContent = pregunta.explicacion;
+      retroalimentacion.classList.add(esCorrecta ? 'acierto' : 'fallo');
+      retroalimentacion.hidden = false;
+      siguiente.textContent = indiceActual === seleccionadas.length - 1 ? 'Ver resultados' : 'Siguiente pregunta';
+      siguiente.hidden = false;
+      actualizarProgreso();
+      retroalimentacion.focus();
+    }
 
-</script>
+    siguiente.addEventListener('click', function () {
+      if (!respondida) return;
+      indiceActual++;
+      if (indiceActual < seleccionadas.length) {
+        mostrarPregunta();
+      } else {
+        ejercicio.hidden = true;
+        fin.hidden = false;
+        const porcentaje = Math.round(100 * aciertos / seleccionadas.length);
+        resultado.textContent = `Has acertado ${aciertos} de ${seleccionadas.length} preguntas (${porcentaje} %).`;
+        document.getElementById('titulo-fin').focus();
+        reiniciar.focus();
+      }
+    });
 
+    reiniciar.addEventListener('click', function () {
+      seleccionadas = [];
+      indiceActual = 0;
+      aciertos = 0;
+      respondida = false;
+      ejercicio.hidden = true;
+      fin.hidden = true;
+      inicio.hidden = false;
+      errorCantidad.hidden = true;
+      cantidad.focus();
+    });
+  </script>
 </body>
 </html>
-
