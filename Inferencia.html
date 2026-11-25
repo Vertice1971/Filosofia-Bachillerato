@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demostrador lógico · Deducción natural · v6</title>
+<title>Deducción con reglas de inferencia · Filosofía · Bachillerato</title>
 <style>
 :root{color-scheme:light;--ink:#202438;--muted:#696d79;--paper:#f6f4ef;--surface:#fffefa;--edge:#ded9d0;--navy:#2e436c;--red:#a63d32;--green:#246247;--amber:#855e23;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 *{box-sizing:border-box}
@@ -82,10 +82,19 @@ details.help p{font-size:.82rem;color:var(--muted);line-height:1.6}
 .copy-btn{padding:6px 10px}
 @media(max-width:820px){.main{display:block}.controls{border-right:0;border-bottom:2px solid var(--edge)}.results{min-height:270px}.proof{font-size:.79rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.ecosystem-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ecosystem-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border:1px solid #8799bc;border-radius:6px;background:var(--navy);color:white;font-weight:650;text-decoration:none;font-size:.9rem}
+.ecosystem-nav a:hover{background:#405883}
+.ecosystem-nav a:focus-visible{outline:3px solid #a8c0ef;outline-offset:2px}
 </style>
 </head>
 <body>
-<header class="site-head"><h1>Demostrador lógico</h1><p>DEDUCCIÓN CON REGLAS DE INFERENCIA · BACHILLERATO</p></header>
+<header class="site-head"><h1>Deducción con reglas de inferencia · Filosofía · Bachillerato</h1><p>Tomás Cuesta - IES Juan de la Cierva</p>
+  <nav class="ecosystem-nav" aria-label="Recursos de Lógica para Bachillerato">
+    <a href="https://vertice1971.github.io/thomasbooks/logica/menu.html" target="_blank" rel="noopener noreferrer">Menú general</a>
+    <a href="https://www.amazon.es/dp/B0GXXSMN2M" target="_blank" rel="noopener noreferrer">Acceso al manual</a>
+  </nav>
+</header>
 <main class="main">
 <section class="controls" aria-label="Datos del argumento">
   <p class="explain">Escribe las premisas y la conclusión. El programa examina la validez del argumento y, cuando encuentra una demostración, muestra las reglas aplicadas y las suposiciones auxiliares.</p>
@@ -97,7 +106,7 @@ details.help p{font-size:.82rem;color:var(--muted);line-height:1.6}
   </div>
   <div class="form-section">
     <label class="section-title" for="conclusionInput" style="display:block">Conclusión que se quiere demostrar</label>
-    <div class="conclusion-row"><span class="turnstile" aria-hidden="true">⊢</span><input type="text" id="conclusionInput" class="logic-input conclusion-input" placeholder="P → Q" spellcheck="false" autocomplete="off" aria-label="Conclusión"></div>
+    <div class="conclusion-row"><span class="turnstile" aria-hidden="true">⊢</span><input type="text" id="conclusionInput" class="logic-input conclusion-input" spellcheck="false" autocomplete="off" aria-label="Conclusión"></div>
   </div>
   <div class="form-section">
     <h2 class="section-title">Teclado lógico</h2>
@@ -165,7 +174,7 @@ function normalizeInput(s){
   return s.replace(/<->|<=>|<>|⇔/g,'↔')
           .replace(/->|=>|⇒|>/g,'→')
           .replace(/[~!]/g,'¬').replace(/[&^]/g,'∧')
-          .replace(/\bv\b/gi,'∨').replace(/\|/g,'∨').replace(/\s+/g,'');
+          .replace(/[vV]/g,'∨').replace(/\|/g,'∨').replace(/\s+/g,'');
 }
 function tokenize(s){
   const out=[];
@@ -305,6 +314,15 @@ function closure(initial,budget){
   return {facts,byKey,get(f){return byKey.get(key(f))||null;}};
 }
 
+// Camino de eliminaciones de ∧ que lleva de una fórmula a uno de sus conjuntos.
+function conjunctPath(f,target){
+  if(f.op!=='∧')return null;
+  if(eq(f.l,target))return ['l'];
+  if(eq(f.r,target))return ['r'];
+  const l=conjunctPath(f.l,target);if(l)return ['l',...l];
+  const r=conjunctPath(f.r,target);if(r)return ['r',...r];
+  return null;
+}
 function findProof(premises,goal){
   assumptionSerial=0;
   const budget=new SearchBudget();
@@ -332,6 +350,9 @@ function findProof(premises,goal){
         if(a){const b=prove(target.r,assumptions,depth+1,excludedMiddle);if(b)return rule('∧I',target,a,b);}
       }
       if(target.op==='∨'){
+        // Si uno de los miembros ya está disponible, se usa directamente.
+        const ready=cl.get(target.l)||cl.get(target.r);
+        if(ready)return rule(cl.get(target.l)?'∨I₁':'∨I₂',target,ready);
         const a=prove(target.l,assumptions,depth+1,excludedMiddle);
         if(a)return rule('∨I₁',target,a);
         const b=prove(target.r,assumptions,depth+1,excludedMiddle);
@@ -365,6 +386,18 @@ function findProof(premises,goal){
         if(f.op==='→'&&eq(f.r,target)){
           const a=prove(f.l,assumptions,depth+1,excludedMiddle);
           if(a)return rule('→E',target,fact,a);
+        }
+        // Meta contenida como conjunto en el consecuente: X → (… ∧ meta ∧ …).
+        if(f.op==='→'&&!eq(f.r,target)){
+          const path=conjunctPath(f.r,target);
+          if(path){
+            const a=prove(f.l,assumptions,depth+1,excludedMiddle);
+            if(a){
+              let node=rule('→E',f.r,fact,a);
+              for(const side of path)node=rule(side==='l'?'∧E₁':'∧E₂',node.formula[side],node);
+              return node;
+            }
+          }
         }
         if(target.op==='⊥'&&f.op==='¬'){
           const a=prove(f.a,assumptions,depth+1,excludedMiddle);
@@ -400,7 +433,8 @@ function findProof(premises,goal){
       }
 
       // RAA: antes de introducir un tercio excluido que quizá no haga falta.
-      if(target.op!=='⊥'&&target.op!=='¬'){
+      // No se reabre una suposición ¬meta que ya está en el contexto.
+      if(target.op!=='⊥'&&target.op!=='¬'&&!cl.get(not(target))){
         const a=freshAssumption(not(target));
         const c=prove(BOT,[...assumptions,a],depth+1,excludedMiddle);
         if(c)return box('RAA',target,a,c);
@@ -419,7 +453,9 @@ function findProof(premises,goal){
         for(const v of order){
           if(already.has(v))continue;
           const vForm=atom(v),negV=not(vForm);
-          if(entails(assumptions,vForm)||entails(assumptions,negV))continue;
+          // Se omite solo si el valor ya figura en el contexto; con premisas
+          // inconsistentes todo es consecuencia semántica y no debe bloquearse.
+          if(cl.get(vForm)||cl.get(negV))continue;
           const d=rule('TE',or(vForm,negV));
           const a=freshAssumption(vForm),b=freshAssumption(negV);
           const pa=prove(target,[...assumptions,a],depth+1,excludedMiddle+1);
@@ -669,7 +705,7 @@ function addPremise(value=''){
   const row=element('div','premise-row');
   const number=element('span','premise-num');
   const input=element('input','logic-input premise-input');
-  input.type='text';input.spellcheck=false;input.autocomplete='off';input.placeholder='P → Q';input.value=value;
+  input.type='text';input.spellcheck=false;input.autocomplete='off';input.value=value;
   input.setAttribute('aria-label','Premisa');
   input.addEventListener('focus',()=>{activeInput=input;updateFieldInfo();});
   input.addEventListener('input',invalidateResult);
@@ -820,11 +856,12 @@ function renderResult(premises,goal,truth,attempt){
 function solve(){
   const panel=document.getElementById('proofPanel');
   let premises,goal;
-  const strings=[...document.querySelectorAll('.premise-input')].map(el=>el.value.trim()).filter(Boolean);
+  // Se conserva el número de casilla para que los errores señalen la premisa correcta.
+  const entries=[...document.querySelectorAll('.premise-input')].map((el,i)=>({s:el.value.trim(),n:i+1})).filter(x=>x.s);
   const value=document.getElementById('conclusionInput').value.trim();
   if(!value){showError('Introduce una conclusión. Las premisas pueden quedar vacías si quieres demostrar una tautología.');return;}
   try{
-    premises=strings.map((s,i)=>{try{return parseF(s);}catch(e){throw new Error(`Premisa ${i+1}: ${e.message}`);}});
+    premises=entries.map(({s,n})=>{try{return parseF(s);}catch(e){throw new Error(`Premisa ${n}: ${e.message}`);}});
     goal=parseF(value);
   }catch(err){showError(err.message);return;}
   const id=++requestId;

@@ -93,6 +93,10 @@
     @media (prefers-reduced-motion: reduce) {
       button { transition: none; }
     }
+    .ecosystem-nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 24px; }
+    .ecosystem-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 1px solid #175d86; border-radius: 8px; color: #fff; background: #175d86; font-weight: 650; text-decoration: none; }
+    .ecosystem-nav a:hover { background: #104b6f; }
+    .ecosystem-nav a:focus-visible { outline: 3px solid #f0a83c; outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -101,6 +105,10 @@
     <h1>Calculadora de tablas de verdad</h1>
     <p class="authorship">Tomás Cuesta · IES Juan de la Cierva</p>
     <p class="intro">Escribe una fórmula de lógica proposicional utilizando P, Q y R. El programa calcula todas las combinaciones de verdad y muestra, por orden, los resultados de las subfórmulas y de la fórmula completa.</p>
+    <nav class="ecosystem-nav" aria-label="Recursos de Lógica para Bachillerato">
+      <a href="https://vertice1971.github.io/thomasbooks/logica/menu.html" target="_blank" rel="noopener noreferrer">Menú general</a>
+      <a href="https://www.amazon.es/dp/B0GXXSMN2M" target="_blank" rel="noopener noreferrer">Acceso al manual</a>
+    </nav>
   </header>
 
   <section class="panel" aria-labelledby="entry-title">
@@ -108,7 +116,7 @@
     <label for="expression">Expresión lógica</label>
     <form id="formula-form" class="formula-form" novalidate>
       <input id="expression" class="formula-input" type="text"
-        placeholder="(¬P ∧ Q) → ¬R" autocomplete="off" autocapitalize="characters"
+        autocomplete="off" autocapitalize="characters"
         spellcheck="false" aria-describedby="formula-example formula-error">
       <button class="primary" type="submit">Generar tabla</button>
     </form>
