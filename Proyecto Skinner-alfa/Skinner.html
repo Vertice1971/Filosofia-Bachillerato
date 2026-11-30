@@ -1,77 +1,218 @@
+
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Condicionamiento Operante - Caja de Skinner</title>
+
     <link rel="stylesheet" href="css/styles.css">
+
 </head>
+
 <body>
+
     <header>
+
         <div class="header-content">
-            <!-- Botón para descargar la bitácora -->
-            <button id="downloadLogButton">Descargar Condicionamiento</button>
+
+            <!-- Descarga de la bitácora experimental -->
+
+            <button id="downloadLogButton">
+                Descargar Condicionamiento
+            </button>
+
             <!-- Título principal -->
+
             <h1>Condicionamiento Operante</h1>
+
             <!-- Controles de velocidad -->
+
             <div class="speed-controls">
-                <button class="speed-button active" data-speed="1">1x</button>
-                <button class="speed-button" data-speed="2">2x</button>
-                <button class="speed-button" data-speed="4">4x</button>
+
+                <button class="speed-button active"
+                        data-speed="1">1x</button>
+
+                <button class="speed-button"
+                        data-speed="2">2x</button>
+
+                <button class="speed-button"
+                        data-speed="4">4x</button>
+
             </div>
+
         </div>
-        <!-- Odómetro para mostrar las unidades temporales -->
-        <div id="odometer-container" class="odometer-container">
-            <div id="contador" class="odometer">0000</div>
+
+        <!-- Odómetro de unidades temporales -->
+
+        <div id="odometer-container"
+             class="odometer-container">
+
+            <div id="contador"
+                 class="odometer">0000</div>
+
         </div>
+
     </header>
 
     <main>
-        <!-- Contenedor principal de la Caja de Skinner -->
+
+        <!-- CAJA DE SKINNER -->
+
         <section class="box" id="skinnerBox">
-            <!-- Ratón dentro de la caja -->
-            <div class="mouse looking-right" id="mouse">🐁</div>
 
-            <!-- Dispositivos interactivos -->
-            <div class="device" id="palanca"></div> <!-- D1 - Palanca -->
-            <div class="device" id="comedero"></div> <!-- D2 - Comedero -->
+            <!-- Organismo experimental -->
 
-            <!-- D3 - Altavoz -->
-            <div class="device" id="altavoz">
-                <div class="sound-wave"></div>
-                <div class="sound-wave"></div>
+            <div class="mouse looking-right"
+                 id="mouse">🐁</div>
+
+
+            <!-- D1. PALANCA -->
+
+            <!-- Accionamiento exclusivo del ratón.
+                 Cada pulsación constituye una respuesta
+                 operante independiente. -->
+
+            <div class="device"
+                 id="palanca"
+                 title="Palanca: accionamiento exclusivo del ratón">
             </div>
 
-            <!-- Selector de canciones -->
+
+            <!-- D2. COMEDERO -->
+
+            <!-- Activación manual o automática.
+                 Puede permanecer activo simultáneamente
+                 con la luz verde. -->
+
+            <div class="device"
+                 id="comedero"
+                 title="Comedero: suministro de alimento">
+            </div>
+
+
+            <!-- D3. ALTAVOZ -->
+
+            <div class="device"
+                 id="altavoz"
+                 title="Altavoz: estímulo sonoro">
+
+                <div class="sound-wave"></div>
+
+                <div class="sound-wave"></div>
+
+            </div>
+
+
+            <!-- SELECTOR DE ESTÍMULOS SONOROS -->
+
             <div id="songSelectorContainer">
-                <div id="songSlider" data-position="left"></div>
-                <div id="songSelectorLabels">
-                    <span data-label="1">macarena</span>
-                    <span data-label="2">sultans</span>
+
+                <div id="songSlider"
+                     data-position="left"
+                     title="Seleccionar estímulo sonoro">
                 </div>
+
+                <div id="songSelectorLabels">
+
+                    <span data-label="1">macarena</span>
+
+                    <span data-label="2">sultans</span>
+
+                </div>
+
             </div>
-            <audio id="altavozSound" src="css/macarena.mp3"></audio>
 
-            <!-- D4 - Luz -->
-            <div class="device" id="luz"></div> <!-- Luz principal -->
+            <audio id="altavozSound"
+                   src="css/macarena.mp3">
+            </audio>
 
-            <!-- D5 - Luz secundaria -->
-            <div class="device" id="luz2"></div> <!-- Luz secundaria -->
 
-            <!-- D6 - Rejilla eléctrica -->
-            <div class="device" id="rejilla"></div>
+            <!-- D4. LUZ VERDE PRINCIPAL -->
+
+            <!-- Contexto de la contingencia C01:
+                 luz verde encendida + pulsación
+                 de palanca = suministro de alimento. -->
+
+            <div class="device"
+                 id="luz"
+                 title="Luz verde: estímulo discriminativo">
+            </div>
+
+
+            <!-- D5. LUZ SECUNDARIA -->
+
+            <div class="device"
+                 id="luz2"
+                 title="Luz secundaria: estímulo luminoso">
+            </div>
+
+
+            <!-- D6. REJILLA ELÉCTRICA -->
+
+            <div class="device"
+                 id="rejilla"
+                 title="Rejilla eléctrica: estímulo aversivo simulado">
+            </div>
+
         </section>
 
-        <!-- Cuadro de información -->
+
+        <!-- PANEL DE INFORMACIÓN EXPERIMENTAL -->
+
         <section class="status-panel">
-            <p id="instructions">Comienza el condicionamiento</p>
-            <div id="counters"></div> <!-- Contadores de recompensas y castigos -->
+
+            <p id="instructions">
+                Comienza la exploración espontánea.
+            </p>
+
+            <!-- Contadores gestionados desde main.js:
+                 - Pulsaciones de palanca.
+                 - Raciones suministradas.
+                 - Raciones consumidas.
+                 - Unidades temporales. -->
+
+            <div id="counters"></div>
+
         </section>
+
     </main>
 
-    <!-- Inclusión de los scripts -->
+
+    <!-- =========================================
+         MÓDULOS JAVASCRIPT
+         ========================================= -->
+
+
+    <!-- 1. Gestión de dispositivos, contadores,
+            interfaz y bitácora experimental. -->
+
     <script src="js/main.js"></script>
+
+
+    <!-- 2. Contingencias ambientales.
+            Establece las conexiones entre contexto,
+            conducta y consecuencia. -->
+
+    <script src="js/contingencies.js"></script>
+
+
+    <!-- 3. Movimiento y conducta espontánea.
+            Todavía independiente de la experiencia. -->
+
     <script src="js/movement.js"></script>
+
+
+    <!-- 4. Sistema de aprendizaje.
+            Pendiente de desarrollo. -->
+
     <script src="js/learning.js"></script>
+
 </body>
+
 </html>
