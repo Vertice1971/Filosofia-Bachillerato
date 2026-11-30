@@ -1,245 +1,210 @@
-// movement.js
-
-// Encapsulamos todo dentro de window.Movement
+// movement.js — Exploración espontánea (sin aprendizaje).
+// Compatible con Main y con los identificadores del HTML original.
 window.Movement = {
-    // Variables para el movimiento del ratón
-    mouseMoving: false, // Estado del movimiento del ratón
-    direction: 1, // Dirección inicial: 1 para la derecha, -1 para la izquierda
-    movementInterval: null, // Intervalo de movimiento
-    movementTimeout: null, // Timeout para iniciar el movimiento
-    stopTimeout: null, // Timeout para detener el movimiento
+    config: {
+        pausaMin: 300, pausaMax: 1500,
+        marchaMin: 4000, marchaMax: 8000,
+        velocidad: 16,             // % de la anchura de la caja por segundo simulado
+        probabilidadPalanca: 0.70, // una sola decisión aleatoria por encuentro
+        margenPalanca: 10,         // píxeles a cada lado, sobre el eje horizontal
+        margenComedero: 6,
+        descansoPalanca: 600,      // milisegundos simulados
+        duracionComida: 5000,
+        tick: 40
+    },
+    direction: 1,
+    mouseMoving: false,
+    movementInterval: null,
+    phase: 'idle',
+    remaining: 0,
+    leverCooldown: 0,
+    lastTick: null,
+    position: 10,
+    minLeft: 5,
+    maxLeft: 95,
+    initialized: false,
 
-    baseMoveSpeed: 50, // Intervalo base en milisegundos para actualizar la posición
-    moveDistance: 0.5, // Porcentaje que se mueve cada vez
-
-    /**
-     * Genera un número entero aleatorio entre min y max (inclusive).
-     * @param {number} min - El valor mínimo.
-     * @param {number} max - El valor máximo.
-     * @returns {number} - Un número entero aleatorio entre min y max.
-     */
     getRandomInt(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
     },
 
-    /**
-     * Inicia el movimiento aleatorio del ratón.
-     */
+    initialize() {
+        if (this.initialized) return;
+        this.mouse = document.getElementById('mouse');
+        this.box = document.getElementById('skinnerBox');
+        this.palanca = document.getElementById('palanca');
+        this.comedero = document.getElementById('comedero');
+        if (!this.mouse || !this.box || !this.palanca || !this.comedero || !window.Main) return;
+        this.initialized = true;
+        const initial = parseFloat(this.mouse.style.left);
+        this.position = Number.isFinite(initial) ? initial : 10;
+        // Evita que una transición CSS de left retrase la detección de contactos.
+        this.mouse.style.transition = 'none';
+        this.mouse.style.left = `${this.position}%`;
+        window.Main.setInitialMouseDirection();
+        this.updateBounds();
+        this.startRandomMovement();
+        this.setMoveInterval();
+        window.addEventListener('resize', () => this.updateBounds());
+        document.addEventListener('visibilitychange', () => { this.lastTick = performance.now(); });
+    },
+
+    updateBounds() {
+        const box = this.box.getBoundingClientRect();
+        const mouse = this.mouse.getBoundingClientRect();
+        const width = this.mouse.offsetParent?.clientWidth || this.box.clientWidth || box.width;
+        if (width <= 0 || mouse.width <= 0) return;
+        // Deriva los límites a partir de la geometría real: funciona también con translateX.
+        const low = this.position + (box.left + 3 - mouse.left) * 100 / width;
+        const high = this.position + (box.right - 3 - mouse.right) * 100 / width;
+        if (Number.isFinite(low) && Number.isFinite(high) && low < high) {
+            this.minLeft = Math.max(0, low);
+            this.maxLeft = Math.min(100, high);
+            if (this.minLeft > this.maxLeft) { this.minLeft = 5; this.maxLeft = 95; }
+        }
+        this.setPosition(this.position);
+    },
+
+    setPosition(value) {
+        this.position = Math.max(this.minLeft, Math.min(this.maxLeft, value));
+        this.mouse.style.left = `${this.position}%`;
+    },
+
     startRandomMovement() {
-        const randomDelay = this.getRandomInt(1000, 5000);
-        this.movementTimeout = setTimeout(() => {
-            this.mouseMoving = true;
-            this.setMoveInterval(); // Establece el intervalo de movimiento
-
-            const randomMoveDuration = this.getRandomInt(2000, 5000);
-            this.stopTimeout = setTimeout(() => {
-                this.mouseMoving = false;
-                clearInterval(this.movementInterval);
-                this.startRandomMovement();
-            }, randomMoveDuration / window.Main.currentSpeed); // Ajustar duración según la velocidad
-        }, randomDelay / window.Main.currentSpeed); // Ajustar delay inicial según la velocidad
-    },
-
-    /**
-     * Establece el intervalo de movimiento basado en la velocidad actual.
-     */
-    setMoveInterval() {
-        const speedFactor = window.Main.currentSpeed || 1;
-        const adjustedMoveSpeed = this.baseMoveSpeed / speedFactor;
-
-        if (this.movementInterval) {
-            clearInterval(this.movementInterval);
-        }
-
-        this.movementInterval = setInterval(() => this.moveMouse(), adjustedMoveSpeed);
-    },
-
-    /**
-     * Actualiza la velocidad del movimiento.
-     */
-    updateMoveSpeed() {
-        if (this.mouseMoving) {
-            this.setMoveInterval();
-        }
-    },
-
-    /**
-     * Mueve el ratón en la dirección actual y detecta colisiones con comedero y palanca.
-     */
-    moveMouse() {
-        const mouse = document.getElementById("mouse");
-        const box = document.getElementById("skinnerBox");
-        const comedero = document.getElementById("comedero");
-        const palanca = document.getElementById("palanca");
-
-        if (!mouse || !box || !comedero || !palanca) return;
-
-        let currentLeft = parseFloat(mouse.style.left) || 10;
-        let newLeft = currentLeft + (this.direction * this.moveDistance);
-
-        // Cambia dirección si llega a los bordes
-        if (newLeft > 90) {
-            newLeft = 90;
-            this.direction = -1;
-            mouse.classList.remove("looking-right");
-            mouse.classList.add("looking-left"); // Mirando a la izquierda
-        } else if (newLeft < 10) {
-            newLeft = 10;
-            this.direction = 1;
-            mouse.classList.remove("looking-left");
-            mouse.classList.add("looking-right"); // Mirando a la derecha
-        }
-
-        mouse.style.left = `${newLeft}%`;
-
-        // Detecta colisión con el comedero
-        if (window.Main.deviceStates.comedero.active && this.checkCollision(mouse, comedero)) {
-            this.stopToEat(mouse, comedero);
-        }
-
-        // Detecta colisión con la palanca
-        if (this.checkCollision(mouse, palanca)) {
-            this.handlePalancaInteraction();
-        } else {
-            // Si no hay colisión, restablece la bandera de interacción
-            window.Main.palancaTouched = false;
-        }
-    },
-
-    /**
-     * Maneja la interacción con la palanca con una probabilidad del 4%.
-     */
-    handlePalancaInteraction() {
-        if (window.Main.cooldownStates.palanca || window.Main.palancaTouched) return; // Evitar interacción si está en enfriamiento o ya interactuó
-
-        const chance = this.getRandomInt(0, 99);
-        if (chance < 4) { // 4% de probabilidad
-            // Alterna el estado de la palanca a través de main.js
-            const newState = !window.Main.deviceStates.palanca.active;
-            window.Main.handlePalancaActivation(newState);
-
-            // Activar el enfriamiento
-            window.Main.cooldownStates.palanca = true;
-            setTimeout(() => {
-                window.Main.cooldownStates.palanca = false; // Desactivar enfriamiento después de 1 segundo ajustado
-            }, 1000 / window.Main.currentSpeed);
-
-            // Marcar que ya se interactuó con la palanca en esta colisión
-            window.Main.palancaTouched = true;
-        }
-    },
-
-    /**
-     * Comprueba si el ratón está dentro del área de un dispositivo.
-     * @param {HTMLElement} mouse - Elemento del ratón.
-     * @param {HTMLElement} device - Elemento del dispositivo.
-     * @returns {boolean} - True si hay colisión.
-     */
-    checkCollision(mouse, device) {
-        const mouseRect = mouse.getBoundingClientRect();
-        const deviceRect = device.getBoundingClientRect();
-
-        // Reducir virtualmente el área de colisión del dispositivo
-        const adjustedDevice = {
-            top: deviceRect.top + 10,       // Ajuste en el margen superior
-            left: deviceRect.left + 10,     // Ajuste en el margen izquierdo
-            right: deviceRect.right - 10,   // Ajuste en el margen derecho
-            bottom: deviceRect.bottom - 10  // Ajuste en el margen inferior
-        };
-
-        // Comprobación de colisión con los límites ajustados
-        return !(
-            mouseRect.right < adjustedDevice.left ||
-            mouseRect.left > adjustedDevice.right ||
-            mouseRect.bottom < adjustedDevice.top ||
-            mouseRect.top > adjustedDevice.bottom
-        );
-    },
-
-    /**
-     * Detiene al ratón para comer durante 5 segundos.
-     * @param {HTMLElement} mouse - Elemento del ratón.
-     * @param {HTMLElement} comedero - Elemento del comedero.
-     */
-    stopToEat(mouse, comedero) {
-        clearInterval(this.movementInterval); // Detiene el movimiento
-        clearTimeout(this.stopTimeout); // Asegura que no haya timeouts pendientes
+        this.phase = 'idle';
         this.mouseMoving = false;
+        this.remaining = this.getRandomInt(this.config.pausaMin, this.config.pausaMax);
+    },
 
-        // Remueve las clases de dirección para evitar conflictos
-        mouse.classList.remove("looking-left", "looking-right");
+    setMoveInterval() {
+        if (this.movementInterval !== null) clearInterval(this.movementInterval);
+        this.lastTick = performance.now();
+        this.movementInterval = setInterval(() => this.tick(), this.config.tick);
+    },
 
-        // Inclina el ratón en la dirección de la marcha
-        if (this.direction === 1) {
-            mouse.classList.add("eating-right");
-        } else {
-            mouse.classList.add("eating-left");
+    updateMoveSpeed() {
+        // Main cambia currentSpeed antes de llamar a este método.
+        // No reinicia las fases ni crea nuevos temporizadores.
+        this.lastTick = performance.now();
+    },
+
+    tick() {
+        const now = performance.now();
+        const elapsed = Math.max(0, Math.min(120, now - (this.lastTick ?? now)));
+        this.lastTick = now;
+        if (document.hidden) return;
+        let pending = elapsed * (window.Main.currentSpeed || 1);
+        // Subpasos pequeños: no se salta un dispositivo al usar 2x o 4x.
+        while (pending > 0) {
+            const dt = Math.min(pending, 40);
+            this.step(dt);
+            pending -= dt;
         }
+    },
 
-        // Calcula la posición correcta para detener el ratón
-        const comederoRect = comedero.getBoundingClientRect(); // Coordenadas del comedero
-        const boxRect = document.getElementById("skinnerBox").getBoundingClientRect(); // Coordenadas de la caja
-        const mouseRect = mouse.getBoundingClientRect(); // Coordenadas del ratón
-
-        // Calcula el centro del comedero relativo a la caja
-        const comederoCenter = ((comederoRect.left + comederoRect.right) / 2) - boxRect.left;
-
-        // Calcula la posición deseada del ratón basada en la dirección
-        let desiredLeftPercentage;
-
-        if (this.direction === 1) {
-            // Ratón moviéndose de izquierda a derecha
-            // Queremos que la parte derecha del ratón esté alineada con el centro del comedero
-            const mouseWidth = (mouseRect.width / boxRect.width) * 100;
-            desiredLeftPercentage = (comederoCenter / boxRect.width) * 100 - (mouseWidth / 2);
-        } else {
-            // Ratón moviéndose de derecha a izquierda
-            desiredLeftPercentage = (comederoCenter / boxRect.width) * 100;
+    step(dt) {
+        this.leverCooldown = Math.max(0, this.leverCooldown - dt);
+        window.Main.cooldownStates.palanca = this.leverCooldown > 0;
+        this.remaining -= dt;
+        if (this.phase === 'eating') {
+            if (this.remaining <= 0) this.finishEating();
+            return;
         }
+        if (this.phase === 'idle') {
+            if (this.remaining <= 0) {
+                this.phase = 'moving';
+                this.mouseMoving = true;
+                this.remaining = this.getRandomInt(this.config.marchaMin, this.config.marchaMax);
+            }
+        } else {
+            this.moveMouse(dt);
+            if (this.remaining <= 0) this.startRandomMovement();
+        }
+        // Puede empezar a comer incluso si estaba parado al activarse el comedero.
+        if (window.Main.deviceStates.comedero.active && this.checkCollision(this.mouse, this.comedero)) {
+            this.stopToEat(this.mouse, this.comedero);
+            return;
+        }
+        this.handlePalancaInteraction();
+    },
 
-        // Asegura que la posición no se salga de los límites
-        desiredLeftPercentage = Math.max(0, Math.min(desiredLeftPercentage, 100 - (mouseRect.width / boxRect.width * 100)));
-
-        // Actualiza la posición horizontal del ratón con una transición suave
-        mouse.style.transition = "left 0.3s ease-in-out";
-        mouse.style.left = `${desiredLeftPercentage}%`;
-
-        // Opcional: Restablecer la transición después de que termine
-        setTimeout(() => {
-            mouse.style.transition = "";
-        }, 300); // Coincide con la duración de la transición
-
-        // Registrar el evento de detención para comer
-        window.Main.logEvent("Detención para Comer", {
-            dirección: this.direction === 1 ? "derecha" : "izquierda",
-            posición: `${desiredLeftPercentage}%`
-        });
-
-        // Espera 5 segundos mientras come
-        setTimeout(() => {
-            // Recupera posición vertical del ratón
-            mouse.classList.remove("eating-right", "eating-left");
-
-            // Vuelve a agregar la clase de dirección
+    moveMouse(dt = this.config.tick) {
+        let next = this.position + this.direction * this.config.velocidad * dt / 1000;
+        if (next >= this.maxLeft) {
+            next = this.maxLeft;
+            this.direction = -1;
             window.Main.setInitialMouseDirection();
+        } else if (next <= this.minLeft) {
+            next = this.minLeft;
+            this.direction = 1;
+            window.Main.setInitialMouseDirection();
+        }
+        this.setPosition(next);
+    },
 
-            // Desactiva el comedero a través de main.js para asegurar el registro correcto
-            window.Main.automateDevice("comedero", false);
-            window.Main.logEvent("Desactivación Automática", "comedero");
+    handlePalancaInteraction() {
+        const main = window.Main;
+        const mouse = this.mouse.getBoundingClientRect();
+        const lever = this.palanca.getBoundingClientRect();
+        const margin = this.config.margenPalanca;
+        // El ratón solo se desplaza horizontalmente. La altura dibujada de la
+        // palanca no debe impedir el contacto cuando pasa por su zona de alcance.
+        const contact = lever.width > 0 && mouse.width > 0 &&
+            mouse.right >= lever.left - margin && mouse.left <= lever.right + margin;
+        if (!contact) {
+            main.palancaTouched = false;
+            return;
+        }
+        if (main.palancaTouched) return;
+        main.palancaTouched = true; // Un encuentro, una sola decisión, incluso si falla.
+        const actuated = this.leverCooldown <= 0 && Math.random() < this.config.probabilidadPalanca;
+        main.logEvent('Contacto con palanca', actuated ? 'Accionamiento' : 'Sin accionamiento');
+        if (!actuated) return;
+        // Se conserva el comportamiento de activación/desactivación del Main original.
+        main.handlePalancaActivation(!main.deviceStates.palanca.active);
+        this.leverCooldown = this.config.descansoPalanca;
+        main.cooldownStates.palanca = true;
+    },
 
-            // Reanuda el movimiento
-            this.startRandomMovement();
-        }, 5000 / window.Main.currentSpeed); // Ajustar el tiempo según la velocidad
+    checkCollision(mouse, device) {
+        const a = mouse.getBoundingClientRect();
+        const b = device.getBoundingClientRect();
+        const m = this.config.margenComedero;
+        return a.width > 0 && b.width > 0 && b.height > 0 &&
+            a.right >= b.left - m && a.left <= b.right + m &&
+            a.bottom >= b.top - m && a.top <= b.bottom + m;
+    },
+
+    stopToEat(mouse, comedero) {
+        if (this.phase === 'eating') return;
+        this.phase = 'eating';
+        this.mouseMoving = false;
+        this.remaining = this.config.duracionComida;
+        const a = mouse.getBoundingClientRect();
+        const b = comedero.getBoundingClientRect();
+        const width = mouse.offsetParent?.clientWidth || this.box.clientWidth;
+        if (width > 0) {
+            const center = (b.left + b.right) / 2;
+            const nose = this.direction === 1 ? a.right : a.left;
+            this.setPosition(this.position + (center - nose) * 100 / width);
+        }
+        mouse.classList.remove('looking-left', 'looking-right');
+        mouse.classList.add(this.direction === 1 ? 'eating-right' : 'eating-left');
+        window.Main.logEvent('Detención para Comer', {
+            dirección: this.direction === 1 ? 'derecha' : 'izquierda',
+            posición: `${this.position.toFixed(2)}%`
+        });
+    },
+
+    finishEating() {
+        this.mouse.classList.remove('eating-right', 'eating-left');
+        window.Main.setInitialMouseDirection();
+        if (window.Main.deviceStates.comedero.active) {
+            window.Main.automateDevice('comedero', false); // Main registra la desactivación.
+        }
+        this.startRandomMovement();
     }
 };
 
-// Inicializa el movimiento al azar al cargar
-document.addEventListener("DOMContentLoaded", () => {
-    // Establece la dirección inicial del ratón
-    window.Main.setInitialMouseDirection();
-    // Inicia el movimiento aleatorio
-    window.Movement.startRandomMovement();
-});
-
-// Hacemos accesible la función updateMoveSpeed
+document.addEventListener('DOMContentLoaded', () => window.Movement.initialize());
 window.updateMoveSpeed = window.Movement.updateMoveSpeed.bind(window.Movement);
