@@ -1,580 +1,88 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Examen de Condicionamiento Clásico</title>
-    <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            text-align: center; 
-            margin: 0; 
-            padding: 0; 
-            background-color: #f9f9f9;
-        }
-        .container { 
-            width: 90%; 
-            max-width: 800px; 
-            margin: auto; 
-            padding: 20px; 
-            background-color: #fff; 
-            box-shadow: 0 0 10px rgba(0,0,0,0.1); 
-            margin-top: 20px;
-            border-radius: 8px;
-        }
-        .btn { 
-            padding: 10px 20px; 
-            margin: 10px; 
-            cursor: pointer; 
-            background-color: #007BFF;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            transition: background-color 0.3s;
-            font-size: 16px;
-        }
-        .btn:hover { 
-            background-color: #0056b3; 
-        }
-        .table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin: 20px 0; 
-        }
-        .table th, .table td { 
-            border: 1px solid #000; 
-            padding: 10px; 
-            text-align: center; 
-            vertical-align: middle;
-        }
-        .phase-label { 
-            font-weight: bold; 
-            background-color: #e9ecef;
-        }
-        .ficha { 
-            display: inline-block; 
-            padding: 10px 15px; 
-            margin: 5px; 
-            border: 1px solid #000; 
-            cursor: pointer; 
-            font-size: 16px; 
-            background-color: #ffc107;
-            border-radius: 5px;
-            user-select: none;
-            transition: all 0.3s;
-        }
-        .ficha:hover {
-            transform: scale(1.05);
-        }
-        .ficha.selected {
-            background-color: #28a745;
-            color: #fff;
-            border-color: #1e7e34;
-        }
-        .celda.correcto {
-            background-color: #d4edda !important;
-            border-color: #28a745 !important;
-        }
-        .celda.incorrecto {
-            background-color: #f8d7da !important;
-            border-color: #dc3545 !important;
-        }
-        #timer { 
-            position: fixed; 
-            top: 10px; 
-            right: 10px; 
-            font-size: 18px; 
-            font-weight: bold; 
-            color: red;
-            background: white;
-            padding: 10px;
-            border-radius: 5px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-        }
-        #fichas { 
-            display: flex; 
-            flex-wrap: wrap; 
-            justify-content: center; 
-            margin-top: 20px;
-        }
-        #resultado-final {
-            background-color: #e7f3ff;
-            border: 2px solid #007BFF;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-        .resultado-item {
-            margin: 10px 0;
-            padding: 10px;
-            background: white;
-            border-radius: 5px;
-        }
-        .nota-final {
-            font-size: 24px;
-            font-weight: bold;
-            color: #007BFF;
-            margin: 20px 0;
-        }
-        @media (max-width: 600px) {
-            .table th, .table td { 
-                font-size: 14px; 
-                padding: 8px; 
-            }
-            .ficha { 
-                font-size: 14px; 
-                padding: 8px 12px; 
-            }
-            #timer { 
-                font-size: 16px; 
-            }
-        }
-    </style>
-</head>
-<body>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Examen de condicionamiento clásico</title><style>
+:root{color-scheme:light;--bg:#edf1f5;--paper:#fff;--ink:#172b3b;--muted:#526576;--line:#cbd5df;--primary:#215d86;--dark:#174565;--soft:#eef5fa;--ok:#17613b;--okbg:#e7f5ec;--bad:#9b3030;--badbg:#fff0ee;--accent:#f7ecd5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1060px;margin:24px auto;padding:0 16px 36px}header{margin-bottom:20px}h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:6px 0 10px}h2{font-size:1.35rem;line-height:1.35;margin:0 0 12px}h3{font-size:1.05rem;margin:14px 0 6px}p{margin:8px 0 12px}.eyebrow{font-size:.76rem;font-weight:750;letter-spacing:.13em;color:var(--primary);text-transform:uppercase}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,30px);box-shadow:0 4px 16px #172b3b0a}.muted{color:var(--muted)}.small{font-size:.88rem}.actions,.bank,.topline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.topline{justify-content:space-between}.actions{margin-top:16px}.actions .push{margin-left:auto}button,select{font:inherit}button{border:1px solid var(--line);border-radius:8px;padding:9px 14px;background:white;color:var(--ink);font-weight:650;cursor:pointer;min-height:44px}button:hover:not(:disabled){background:var(--soft);border-color:var(--primary)}button.primary{background:var(--primary);border-color:var(--primary);color:white}button.primary:hover:not(:disabled){background:var(--dark)}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #bc791e;outline-offset:3px}select{border:1px solid var(--line);border-radius:7px;background:white;padding:9px 12px;color:var(--ink)}[hidden]{display:none!important}.intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.info{padding:14px;background:var(--soft);border-radius:9px}.info p:last-child{margin-bottom:0}details{border:1px solid var(--line);border-radius:9px;padding:12px 15px;margin-top:15px}summary{cursor:pointer;font-weight:700;color:var(--primary)}details[open] summary{margin-bottom:10px}.theory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 20px;margin:0}.theory dt{font-weight:700}.theory dd{margin:0;color:var(--muted)}.progress{width:100%;height:8px;margin:10px 0 18px;accent-color:var(--primary);display:block}.case{font-size:1.08rem;line-height:1.55;border-left:4px solid var(--primary);padding:10px 15px;background:var(--soft);border-radius:0 8px 8px 0;margin:12px 0 18px}.bank{margin:10px 0 8px}.chip{background:var(--accent);border-color:#d8bf89;white-space:normal;text-align:center}.chip[aria-pressed=true],#erase[aria-pressed=true]{background:var(--primary);color:white;border-color:var(--primary)}.tool-status{min-height:1.6em;margin:4px 0 10px;color:var(--muted);font-size:.88rem}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin:14px 0 8px}.matrix{border-collapse:collapse;table-layout:fixed;width:100%;min-width:660px}.matrix th,.matrix td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;padding:6px;overflow-wrap:anywhere}.matrix tr:last-child>*{border-bottom:0}.matrix tr>*:last-child{border-right:0}.matrix thead th{background:#e8eef3;font-size:.93rem;padding:10px 4px}.matrix thead th:first-child{width:18%}.matrix tbody th{background:#f1f4f7;text-align:left;padding:10px;font-size:.9rem}.matrix tbody th span{display:block;color:var(--muted);font-weight:400;font-size:.78rem}.matrix td{height:92px;background:#fff}.cell-control{display:flex;flex-direction:column;align-items:stretch;gap:3px}.slot{min-height:58px;width:100%;padding:5px;border:1px dashed #b5c5d2;background:#f9fbfc;font-size:.88rem;line-height:1.25;font-weight:600;overflow-wrap:anywhere}.slot.filled{background:#edf4fa;border:1px solid #a7bed0;color:var(--dark)}.slot.over{outline:3px solid var(--primary);outline-offset:-3px}.remove{padding:2px 6px;min-height:27px;font-size:.72rem;color:var(--muted);align-self:center;border:0;background:transparent}.remove:hover:not(:disabled){color:var(--bad);background:var(--badbg)}.matrix td.ok{background:var(--okbg)}.matrix td.bad{background:var(--badbg)}.matrix td.ok .slot{border-color:var(--ok);color:var(--ok);background:transparent}.matrix td.bad .slot{border-color:var(--bad);color:var(--bad);background:transparent}.mark{font-size:.7rem;font-weight:700;line-height:1.15}.ok .mark{color:var(--ok)}.bad .mark{color:var(--bad)}.feedback{padding:13px 15px;border-radius:8px;margin-top:16px;border:1px solid var(--line);background:var(--soft)}.feedback.good{background:var(--okbg);border-color:#a6d4b8;color:var(--ok)}.feedback.needs{background:var(--badbg);border-color:#e7b6af;color:#7e2929}.feedback p:last-child{margin-bottom:0}.solution{padding:15px;margin-top:12px;border:1px solid #a6c1d6;border-radius:9px;background:#f3f8fc}.solution .matrix td,.review .matrix td{height:auto;min-height:42px;font-size:.85rem;padding:10px 5px}.solution .matrix,.review .matrix{min-width:610px}.score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}.metric{border:1px solid var(--line);border-radius:9px;padding:15px;background:#f8fafc}.metric strong{display:block;font-size:1.8rem;line-height:1.2;color:var(--primary);font-variant-numeric:tabular-nums}.metric span{font-size:.87rem;color:var(--muted)}.concept{display:grid;grid-template-columns:minmax(0,1fr) 100px 65px;align-items:center;gap:10px;margin:8px 0}.concept progress{width:100%;accent-color:var(--primary)}.concept b{text-align:right;font-size:.88rem}.review details{margin-top:10px}.review table{margin:0}.review .bad{color:var(--bad)}.review .ok{color:var(--ok)}.review .small{margin-top:8px}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}footer{color:var(--muted);font-size:.82rem;text-align:center;margin:20px 0 0}@media(max-width:650px){main{margin:12px auto;padding:0 10px 24px}.intro-grid{grid-template-columns:1fr}.theory{grid-template-columns:1fr;gap:2px}.theory dd{margin-bottom:8px}.score-grid{grid-template-columns:1fr}.actions .push{margin-left:0}.concept{grid-template-columns:minmax(0,1fr) 75px 54px}.panel{padding:15px}.table-wrap{margin-left:-3px;margin-right:-3px}.actions button{flex-grow:1}.bank button{font-size:.92rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}@media print{body{background:white}main{max-width:none;margin:0;padding:0}.panel{box-shadow:none;border:0}.actions,footer{display:none!important}.table-wrap{overflow:visible}.matrix{min-width:0!important}.review details{break-inside:avoid}}
 
-<div id="portada" class="container">
-    <h1>Examen de Condicionamiento Clásico</h1>
-    <p>Pulsa el botón para comenzar el examen. Se cargarán tres condicionamientos al azar. Tienes un minuto para cada uno.</p>
-    <button class="btn" onclick="iniciarExamen()">Comenzar Examen</button>
-</div>
+.timer-box{min-width:125px;text-align:right;font-variant-numeric:tabular-nums}.timer-box strong{font-size:1.55rem;color:var(--primary);line-height:1}.timer-box.urgent strong{color:var(--bad)}.timer-box .small{display:block}.timer-progress{width:100%;height:7px;accent-color:var(--primary);display:block;margin:10px 0 16px}.timer-progress.urgent{accent-color:var(--bad)}.exam-tag{color:var(--primary);font-weight:700}.name-input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%;width:320px;background:white;color:var(--ink)}.exam-meta{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0}.exam-meta label{display:block;margin-bottom:4px}.submission-note{margin-top:8px}.exam-review .matrix td{min-height:48px}.exam-review details{break-inside:avoid}.topline .timer-box{margin-left:auto}.matrix .remove{min-height:26px}.matrix td,.matrix th{overflow-wrap:anywhere}.exam-notice{margin:12px 0;padding:12px;background:var(--soft);border-radius:8px}.exam-id{overflow-wrap:anywhere}.timer-box small{font-size:.8rem;color:var(--muted)}
+@media print{header{margin-bottom:10px}#review details{break-inside:auto}#review details summary{font-weight:bold}#results .actions{display:none}.panel{box-shadow:none;border:0;padding:0}}
+</style></head><body><main>
+<header><div class="eyebrow">Psicología · Procesos de aprendizaje · Evaluación</div><h1>Examen de condicionamiento clásico</h1><p class="muted">Identifica los estímulos y las respuestas en las tres fases del aprendizaje asociativo.</p></header>
+<section id="home" class="panel" aria-labelledby="home-title"><h2 id="home-title" tabindex="-1">Comenzar el examen</h2><p>Resolverás <strong>tres ejercicios</strong> seleccionados al azar de un banco de <strong id="bank-count"></strong> casos, sin repeticiones. Dispones de <strong>60 segundos por ejercicio</strong>. El orden de las columnas y de las fichas cambia en cada ejercicio.</p>
+<div class="intro-grid"><div class="info"><strong>Edición libre antes de entregar</strong><p>Selecciona una ficha y pulsa una celda, o arrástrala. Puedes reutilizar las fichas, sustituirlas, borrarlas y deshacer los cambios mientras quede tiempo.</p></div><div class="info"><strong>Entrega definitiva</strong><p>Cuando entregues un ejercicio o se agote el tiempo, se guardará tu respuesta y pasarás al siguiente. No podrás regresar al anterior. La corrección y las explicaciones aparecerán solo al terminar todo el examen.</p></div></div>
+<details><summary>Cómo se calcula la nota</summary><p>Cada una de las ocho fichas que deben aparecer correctamente situada suma un punto. Cada ficha colocada en una celda que debe quedar vacía resta uno. Las respuestas incorrectas u omitidas en celdas que requieren ficha no suman. El mínimo por ejercicio es cero. Las celdas correctamente dejadas vacías no suman puntos.</p><p>El máximo total es de 24 puntos, que se convierten en una nota sobre diez.</p></details>
+<div class="exam-meta"><div><label for="student">Nombre y apellidos (opcional)</label><input id="student" class="name-input" type="text" autocomplete="off" maxlength="120" placeholder="Identificación para el informe"></div><button id="start" class="primary">Comenzar examen</button></div><p class="small muted">No cierres ni recargues la página durante el examen. No se envían datos a ningún servidor.</p></section>
+<section id="activity" class="panel" hidden aria-labelledby="exercise-title"><div class="topline"><strong id="position"></strong><div id="timer-box" class="timer-box"><small>Tiempo restante</small><strong id="timer" role="timer" aria-live="off">01:00</strong></div></div><progress id="time-progress" class="timer-progress" max="60" value="60" aria-label="Tiempo restante del ejercicio"></progress><progress id="progress" class="progress" aria-label="Ejercicios entregados" max="3" value="0"></progress><div id="transition" class="exam-notice small" role="status" hidden></div><h2 id="exercise-title" tabindex="-1"></h2><p id="case" class="case"></p><h3>Fichas disponibles</h3><div id="bank" class="bank" aria-label="Fichas reutilizables"></div><p id="tool-status" class="tool-status" role="status" aria-live="polite"></p><div id="grid" class="table-wrap" role="region" aria-label="Tabla de respuestas; desplazamiento horizontal si es necesario" tabindex="0"></div><p class="small muted">Puedes sustituir una ficha por otra o pulsar «Quitar». Las celdas que no correspondan deben quedar vacías.</p><div class="actions"><button id="undo">Deshacer</button><button id="reset">Vaciar tabla</button><button id="submit" class="primary push">Entregar ejercicio</button></div><p class="small muted submission-note">La entrega es definitiva. Si el tiempo se agota, se entregarán automáticamente las respuestas actuales.</p></section>
+<section id="results" class="panel" hidden aria-labelledby="results-title"><h2 id="results-title" tabindex="-1">Resultados del examen</h2><div id="summary"></div><h3>Identificación de conceptos</h3><p class="small muted">El porcentaje de cada concepto mide las fichas correctas en las celdas que debían contenerlo. Las colocaciones indebidas se penalizan aparte en la nota.</p><div id="concepts"></div><div id="diagnosis" class="info" style="margin-top:15px"></div><h3>Corrección y revisión de los ejercicios</h3><p class="small muted">Consulta tu respuesta, la solución y su explicación. Esta revisión no modifica la nota.</p><div id="review" class="review exam-review"></div><div class="actions"><button id="download" class="primary">Descargar resultados JSON</button><button id="print">Imprimir resultados / PDF</button><button id="new">Nuevo examen</button></div></section><footer>Condicionamiento clásico · Evaluación individual</footer></main><script>
+'use strict';
+const rawCases = [
+["El perro y la campana", "Un perro saliva al recibir comida. Durante varias ocasiones oye una campana justo antes de comer. Al cabo de un tiempo, saliva al oír la campana aunque no haya comida.", "comida", "sonido de la campana", "salivación", "salivación", "La comida provoca salivación sin aprendizaje previo. El sonido, inicialmente neutro respecto de la salivación, acaba anunciando la comida y provoca por sí solo esa respuesta."],
+["El perro y la melodía", "Un perro muestra una aceleración del pulso al detectar el olor de una perra en celo. En una situación hipotética, ese olor coincide repetidamente con una melodía. Después, la melodía sola acelera su pulso.", "olor de la perra en celo", "melodía", "aceleración del pulso", "aceleración del pulso", "En el caso descrito, el olor provoca una reacción fisiológica previa al aprendizaje de la melodía. Por asociación, esta adquiere la capacidad de desencadenarla."],
+["Las imágenes y las náuseas", "En una situación ficticia, una persona que ya siente náuseas al sufrir un mareo intenso ve en varias ocasiones unas imágenes de violencia mientras está mareada. Más tarde, esas imágenes, que antes no le producían náuseas, se las provocan sin estar mareada.", "mareo intenso", "imágenes de violencia", "náuseas", "náuseas", "El mareo produce las náuseas sin que sea necesario asociarlo a las imágenes. Estas adquieren esa capacidad después de coincidir con el malestar. Se trata de un supuesto explicativo, no de una técnica que deba aplicarse."],
+["La bata blanca", "Un niño llora al sentir el dolor de un pinchazo. En varias visitas médicas, ve una bata blanca justo antes del pinchazo. Finalmente, llora al ver la bata aunque nadie le pinche.", "dolor del pinchazo", "bata blanca", "llanto", "llanto", "La reacción inicial depende del dolor. La bata pasa de ser una señal neutra a anticipar el pinchazo y termina provocando el llanto sin él."],
+["El cigarrillo", "El humo del tabaco irrita la garganta de una persona y le provoca tos. Al coincidir repetidamente la visión de un cigarrillo encendido con esa irritación, acaba tosiendo al ver un cigarrillo encendido a distancia, antes de inhalar humo.", "irritación por el humo", "imagen del cigarrillo encendido", "tos", "tos", "La irritación desencadena la tos de forma refleja. La imagen, inicialmente neutra respecto de la tos, puede convertirse en señal del estímulo irritante y desencadenar una respuesta anticipatoria en el caso planteado."],
+["El gato y la aspiradora", "El ruido fuerte de una aspiradora sobresalta a un gato. Después de verla y oírla funcionar repetidamente, el gato se sobresalta al ver la aspiradora apagada.", "ruido fuerte de la aspiradora", "imagen de la aspiradora", "sobresalto", "sobresalto", "El ruido intenso provoca sobresalto sin aprendizaje previo. La apariencia de la aspiradora, asociada al ruido, acaba provocándolo por sí sola."],
+["El olor a rosas", "En un supuesto didáctico, un paciente siente alivio del dolor de cabeza después de tomar un analgésico. Varias veces coincide un olor a rosas con ese alivio. Más adelante experimenta cierto alivio al percibir el olor, sin tomar el fármaco.", "efecto del analgésico", "olor a rosas", "alivio del dolor", "alivio del dolor", "El efecto farmacológico produce el alivio inicial. El olor puede llegar a provocar una respuesta aprendida de alivio. Es un ejemplo hipotético de respuesta placebo condicionada, no una alternativa a la medicación indicada."],
+["La lata de refresco", "Un refresco frío produce sensación de frescor en la boca. Cada vez que una persona lo bebe, oye primero el sonido de la lata al abrirse. Después, ese sonido solo le evoca una sensación anticipada de frescor.", "refresco frío en la boca", "sonido de la lata al abrirse", "sensación de frescor", "sensación anticipada de frescor", "El contacto con el líquido frío produce el frescor inicial. El sonido se asocia a ese contacto y llega a suscitar una sensación anticipada. Las respuestas se parecen, aunque no son exactamente iguales."],
+["La caja de petardos", "Un perro se sobresalta cuando oye estallar un petardo. Antes de varias explosiones ha visto la misma caja de petardos. Finalmente, se sobresalta al ver la caja cerrada, sin que estalle ninguno.", "estallido del petardo", "caja de petardos", "sobresalto", "sobresalto", "El estallido provoca sobresalto por su intensidad. La caja se convierte en señal anticipatoria de ese ruido."],
+["La cafetera", "El chorro de vapor de una cafetera industrial produce un ruido súbito que sobresalta a una persona. Varias veces ve encenderse una luz azul justo antes del ruido. Después, la luz sola le provoca sobresalto.", "ruido súbito del vapor", "luz azul de la cafetera", "sobresalto", "sobresalto", "El ruido es el desencadenante inicial. La luz azul, que antes no sobresaltaba a la persona, adquiere esa función después de anunciar repetidamente el ruido."],
+["El limón", "Una persona saliva al probar zumo de limón. Cada vez que lo prueba oye previamente una breve nota musical. Tras varias ocasiones, comienza a salivar al escuchar la nota sin probar el zumo.", "sabor del limón", "nota musical", "salivación", "salivación", "El sabor ácido provoca salivación de manera natural. La nota musical adquiere la capacidad de provocarla por su asociación repetida con el sabor."],
+["El frasco de encurtidos", "El sabor del vinagre de unos encurtidos provoca salivación. Una persona ve siempre una etiqueta con un dibujo de un barco antes de probarlos. Con el tiempo, el dibujo solo le hace salivar.", "sabor del vinagre", "dibujo del barco", "salivación", "salivación", "El vinagre provoca la respuesta inicial. El dibujo era neutro respecto de esa respuesta, pero termina desencadenándola al anunciar repetidamente el sabor."],
+["La luz y el parpadeo", "Un soplo de aire dirigido hacia el ojo provoca un parpadeo reflejo. En un ejemplo de laboratorio, se enciende una luz tenue antes de cada soplo. Tras varios emparejamientos, la luz provoca parpadeo sin soplo.", "soplo de aire", "luz tenue", "parpadeo", "parpadeo", "El soplo activa el reflejo de parpadeo. La luz, inicialmente neutra, llega a activar una respuesta semejante por aprendizaje asociativo."],
+["La bufanda y el frío", "Una corriente de aire muy frío hace tiritar a una persona. En varias ocasiones ha visto una bufanda roja justo antes de entrar en una cámara fría. Después, en un ambiente templado, la vista de la bufanda le provoca un leve estremecimiento.", "aire muy frío", "bufanda roja", "temblor por frío", "leve estremecimiento", "El frío causa el temblor inicial. La imagen de la bufanda puede desencadenar una reacción anticipada y más leve después de asociarse al frío."],
+["El silbido y el estruendo", "Un ruido muy fuerte provoca sobresalto a una persona. En un relato ficticio, ese ruido va precedido siempre de un silbido suave que antes no la asustaba. Después, el silbido solo produce sobresalto.", "ruido muy fuerte", "silbido suave", "sobresalto", "sobresalto", "El ruido intenso causa la reacción refleja. El silbido se transforma en señal condicionada porque precede al ruido en repetidas ocasiones."],
+["La bolsa de comida del gato", "Un gato saliva cuando tiene alimento en la boca. Antes de recibirlo oye siempre el crujido de una bolsa concreta. Con el tiempo, el crujido de la bolsa vacía le provoca salivación.", "alimento en la boca", "crujido de la bolsa", "salivación", "salivación", "El contacto del alimento provoca salivación sin que el gato tenga que aprender el significado de la bolsa. El crujido acaba anunciando el alimento."],
+["El olor de la consulta", "Una persona siente náuseas durante un tratamiento médico que produce ese efecto. En varias sesiones percibe previamente el olor característico de la sala. Después siente náuseas al entrar en la sala, antes de recibir el tratamiento.", "efecto nauseógeno del tratamiento", "olor de la sala", "náuseas", "náuseas", "El efecto del tratamiento provoca inicialmente las náuseas. El olor puede adquirir la capacidad de desencadenar náuseas anticipatorias. El caso describe una asociación posible, no una reacción inevitable."],
+["El helado y el logotipo", "El contacto de un helado con la boca produce una sensación de frío. Una persona ve siempre el mismo logotipo antes de probarlo. Finalmente, al ver el logotipo sin helado experimenta una sensación anticipada de frío en la boca.", "helado en la boca", "logotipo", "sensación de frío", "sensación anticipada de frío", "El helado produce frío directamente. El logotipo llega a suscitar una respuesta anticipada tras asociarse repetidamente con el contacto del helado."],
+["El ascensor", "Una persona sufre varias sacudidas bruscas en un ascensor y se sobresalta. Antes de cada sacudida oye un tono suave de aviso. Después, en un ascensor inmóvil, ese tono le provoca sobresalto.", "sacudida brusca", "tono de aviso", "sobresalto", "sobresalto", "La sacudida desencadena la respuesta inicial. El tono se convierte en señal anticipatoria de la sacudida y llega a producir sobresalto sin movimiento."],
+["La bolsa de viaje", "Un niño siente náuseas cuando un viaje por curvas le produce mareo. Antes de varios de esos viajes ve la misma bolsa de viaje. Más tarde, ver la bolsa le produce náuseas incluso estando en casa.", "mareo del viaje", "bolsa de viaje", "náuseas", "náuseas", "El mareo desencadena el malestar inicial. La bolsa, que antes no causaba náuseas, se asocia al viaje y puede desencadenarlas por sí misma."],
+["La bebida y la indisposición", "Una persona toma por primera vez una bebida con un sabor nuevo. Poco después, una infección digestiva le provoca náuseas. Días más tarde, ya recuperada, vuelve a probar la bebida y siente náuseas, aunque la bebida no causó la infección.", "malestar por la infección", "sabor de la bebida", "náuseas", "náuseas", "El malestar digestivo provoca las náuseas iniciales. El sabor puede quedar asociado a ellas aun cuando no haya causado la enfermedad. La aversión gustativa es un caso especial de condicionamiento que puede adquirirse con un solo emparejamiento."],
+["El perfume y el alivio del calor", "Una brisa fresca alivia la sensación de calor de una persona. En varias ocasiones, antes de recibir la brisa, percibe un perfume suave. Más tarde, el perfume solo le produce una sensación anticipada de alivio del calor.", "brisa fresca", "perfume suave", "alivio del calor", "alivio anticipado del calor", "La brisa refresca directamente. El perfume se asocia a esa experiencia y puede provocar una respuesta subjetiva anticipatoria."],
+["La cebolla y el sonido", "Al cortar cebolla, los vapores irritantes hacen llorar los ojos de una persona. En un ejemplo hipotético, antes de cada ocasión suena una breve melodía. Tras varias asociaciones, la melodía sola provoca un ligero lagrimeo.", "vapores irritantes de la cebolla", "melodía breve", "lagrimeo", "ligero lagrimeo", "Los vapores irritantes provocan el lagrimeo reflejo. En el caso planteado, la melodía adquiere la capacidad de suscitar una respuesta aprendida semejante y menos intensa."],
+["La señal del dentista", "El dolor de una intervención dental provoca tensión muscular a un paciente. Antes de varias intervenciones oye un pitido suave del equipo. En una visita posterior, el pitido le provoca tensión aunque todavía no sienta dolor.", "dolor dental", "pitido del equipo", "tensión muscular", "tensión muscular", "El dolor produce la reacción inicial. El pitido acaba anticipando el dolor y desencadenando tensión muscular en ausencia de este."],
+["La pantalla y el mareo", "Una persona siente náuseas al marearse en un simulador de movimiento. Antes de cada sesión aparece una pantalla con un círculo verde. Tras varias sesiones, el círculo, visto fuera del simulador, le provoca náuseas.", "mareo del simulador", "círculo verde", "náuseas", "náuseas", "El mareo es el estímulo que desencadena las náuseas inicialmente. El círculo adquiere esa función por su asociación con el mareo."],
+["El abrigo y el ladrido", "Un ladrido súbito e intenso sobresalta a una niña. Antes de varios ladridos ve a un vecino que lleva un abrigo amarillo. Más tarde se sobresalta al ver ese abrigo solo, sin que ladre ningún perro.", "ladrido súbito e intenso", "abrigo amarillo", "sobresalto", "sobresalto", "La intensidad del ladrido provoca el sobresalto sin aprendizaje previo. El abrigo se convierte en una señal asociada al ladrido."],
+["La etiqueta y el picante", "El contacto de una salsa muy picante con la boca provoca salivación. Antes de probarla, una persona ve siempre una etiqueta triangular. Después saliva al ver la etiqueta sin probar la salsa.", "salsa picante en la boca", "etiqueta triangular", "salivación", "salivación", "El picante estimula directamente la salivación. La etiqueta, inicialmente neutra, acaba provocando esa respuesta al anunciar la salsa."],
+["La música de la atracción", "Una persona siente vértigo ante los descensos bruscos de una atracción de feria. Antes de cada descenso suena la misma melodía. Después, al oír la melodía en casa, experimenta una leve sensación de vértigo.", "descenso brusco", "melodía de la atracción", "vértigo", "leve sensación de vértigo", "El movimiento brusco desencadena la reacción inicial. La melodía adquiere valor predictivo y puede suscitar una respuesta anticipada menos intensa."],
+["La puerta del taller", "El ruido metálico repentino de una máquina sobresalta a un trabajador. Antes de escuchar ese ruido suele ver abrirse una puerta naranja. Tras repetirse la asociación, se sobresalta al ver abrirse la puerta cuando la máquina está apagada.", "ruido metálico repentino", "apertura de la puerta naranja", "sobresalto", "sobresalto", "El ruido produce el sobresalto de forma directa. La apertura de la puerta, inicialmente neutra, acaba anticipando ese ruido y produce una respuesta aprendida."],
+["La señal antes de la comida", "Un perro saliva al recibir alimento. En un ejemplo hipotético, antes de cada comida aparece una figura geométrica en una pantalla. Más tarde, saliva al ver la figura sin recibir alimento.", "alimento", "figura geométrica", "salivación", "salivación", "La presentación de alimento causa salivación sin que sea preciso aprender el significado de la figura. La figura se convierte en estímulo condicionado por su asociación con el alimento."]
+];
+const CASES = rawCases.map(([title,description,ei,en,ri,rc,explanation],i)=>({id:i+1,title,description,ei,en,ri,rc,explanation}));
+const CONCEPTS = [ ['ei','EI','Estímulo incondicionado'], ['en','EN','Estímulo neutro'], ['ec','EC','Estímulo condicionado'], ['ri','RI','Respuesta incondicionada'], ['rc','RC','Respuesta condicionada'] ];
+const PHASES = [['pre','Fase 1','Antes de la asociación'],['acq','Fase 2','Adquisición'],['post','Fase 3','Después de la asociación']];
+const KEYS=PHASES.flatMap(([p])=>CONCEPTS.map(([c])=>`${p}_${c}`));
+const $=id=>document.getElementById(id);
+const blank=()=>Object.fromEntries(KEYS.map(k=>[k,'']));
+function expectedFor(c){return {...blank(),pre_ei:c.ei,pre_en:c.en,pre_ri:c.ri,acq_ei:c.ei,acq_en:c.en,acq_ri:c.ri,post_ec:c.en,post_rc:c.rc};}
+function shuffled(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function assess(answer,expected){let hits=0,extras=0,missing=0,wrong=0,total=0;const byConcept=Object.fromEntries(CONCEPTS.map(([k])=>[k,{hits:0,total:0}]));for(const key of KEYS){const e=expected[key],a=answer[key],stat=byConcept[key.split('_')[1]];if(e){total++;stat.total++;if(a===e){hits++;stat.hits++;}else if(!a){missing++;}else{wrong++;}}else if(a){extras++;}}return {hits,extras,missing,wrong,total,errors:extras+missing+wrong,points:Math.max(0,hits-extras),byConcept};}
 
-<div id="timer"></div>
-
-<div id="actividad" class="container" style="display: none;">
-    <h2 id="descripcion"></h2>
-    <p><strong>Ejercicio <span id="numero-ejercicio"></span> de 3</strong></p>
-    <table class="table" id="tabla-condicionamiento">
-        <!-- Las filas de la tabla serán generadas dinámicamente -->
-    </table>
-    <div id="fichas"></div>
-    <button class="btn" onclick="validar()">Siguiente</button>
-    <button class="btn" onclick="reiniciarCeldas()">Reiniciar Celdas</button>
-</div>
-
-<div id="resultado" class="container" style="display: none;">
-    <h1>¡Examen Finalizado!</h1>
-    <div id="resultado-final"></div>
-    <button class="btn" onclick="reiniciarExamen()">Realizar Nuevo Examen</button>
-    <button class="btn" onclick="descargarResultados()">Descargar Resultados JSON</button>
-</div>
-
-<script>
-    const condicionamientos = [
-        {
-            "id": 1,
-            "descripcion": "Queremos lograr que un perro salive cuando escucha una campana.",
-            "fichas_respuesta": ["comida", "campana", "salivación"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "comida", "pre_en": "", "pre_ec": "", "pre_ri": "salivación", "pre_rc": "" },
-                "fase2": { "cond_ei": "comida", "cond_en": "campana", "cond_ec": "", "cond_ri": "salivación", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "campana", "post_ri": "", "post_rc": "salivación" }
-            }
-        },
-        {
-            "id": 2,
-            "descripcion": "Queremos lograr que un perro aumente su frecuencia cardíaca cuando escucha el himno nacional francés.",
-            "fichas_respuesta": ["perrita en celo", "himno nacional francés", "aumento de frecuencia cardíaca"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "perrita en celo", "pre_en": "", "pre_ec": "", "pre_ri": "aumento de frecuencia cardíaca", "pre_rc": "" },
-                "fase2": { "cond_ei": "perrita en celo", "cond_en": "himno nacional francés", "cond_ec": "", "cond_ri": "aumento de frecuencia cardíaca", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "himno nacional francés", "post_ri": "", "post_rc": "aumento de frecuencia cardíaca" }
-            }
-        },
-        {
-            "id": 3,
-            "descripcion": "Queremos lograr que una persona sienta náuseas cuando ve escenas de violencia.",
-            "fichas_respuesta": ["tóxico", "escenas de violencia", "náuseas"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "tóxico", "pre_en": "", "pre_ec": "", "pre_ri": "náuseas", "pre_rc": "" },
-                "fase2": { "cond_ei": "tóxico", "cond_en": "escenas de violencia", "cond_ec": "", "cond_ri": "náuseas", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "escenas de violencia", "post_ri": "", "post_rc": "náuseas" }
-            }
-        },
-        {
-            "id": 4,
-            "descripcion": "Queremos lograr que un niño llore cada vez que ve una bata blanca.",
-            "fichas_respuesta": ["pinchazo", "bata blanca", "llanto"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "pinchazo", "pre_en": "", "pre_ec": "", "pre_ri": "llanto", "pre_rc": "" },
-                "fase2": { "cond_ei": "pinchazo", "cond_en": "bata blanca", "cond_ec": "", "cond_ri": "llanto", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "bata blanca", "post_ri": "", "post_rc": "llanto" }
-            }
-        },
-        {
-            "id": 5,
-            "descripcion": "Queremos lograr que una persona sienta desagrado al ver un cigarrillo.",
-            "fichas_respuesta": ["descargas eléctricas", "cigarrillo", "desagrado"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "descargas eléctricas", "pre_en": "", "pre_ec": "", "pre_ri": "desagrado", "pre_rc": "" },
-                "fase2": { "cond_ei": "descargas eléctricas", "cond_en": "cigarrillo", "cond_ec": "", "cond_ri": "desagrado", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "cigarrillo", "post_ri": "", "post_rc": "desagrado" }
-            }
-        },
-        {
-            "id": 6,
-            "descripcion": "Nuestro gato cada vez que ve un anuncio de aspiradoras en la tele se asusta.",
-            "fichas_respuesta": ["ruido de la aspiradora", "imagen de la aspiradora", "asustarse"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "ruido de la aspiradora", "pre_en": "", "pre_ec": "", "pre_ri": "asustarse", "pre_rc": "" },
-                "fase2": { "cond_ei": "ruido de la aspiradora", "cond_en": "imagen de la aspiradora", "cond_ec": "", "cond_ri": "asustarse", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "imagen de la aspiradora", "post_ri": "", "post_rc": "asustarse" }
-            }
-        },
-        {
-            "id": 7,
-            "descripcion": "Queremos lograr que unos niños sientan alivio de dolor de cabeza al oler rosas.",
-            "fichas_respuesta": ["ibuprofeno", "olor de rosas", "alivio del dolor de cabeza"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "ibuprofeno", "pre_en": "", "pre_ec": "", "pre_ri": "alivio del dolor de cabeza", "pre_rc": "" },
-                "fase2": { "cond_ei": "ibuprofeno", "cond_en": "olor de rosas", "cond_ec": "", "cond_ri": "alivio del dolor de cabeza", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "olor de rosas", "post_ri": "", "post_rc": "alivio del dolor de cabeza" }
-            }
-        },
-        {
-            "id": 8,
-            "descripcion": "Hay personas que solo con oír cómo se abre la lata de un refresco sienten una especie de frescor.",
-            "fichas_respuesta": ["sabor del refresco", "sonido de la lata abriéndose", "frescor"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "sabor del refresco", "pre_en": "", "pre_ec": "", "pre_ri": "frescor", "pre_rc": "" },
-                "fase2": { "cond_ei": "sabor del refresco", "cond_en": "sonido de la lata abriéndose", "cond_ec": "", "cond_ri": "frescor", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "sonido de la lata abriéndose", "post_ri": "", "post_rc": "frescor" }
-            }
-        },
-        {
-            "id": 9,
-            "descripcion": "Queremos lograr que un perro se esconda al ver una caja de petardos.",
-            "fichas_respuesta": ["ruido fuerte", "caja de petardos", "esconderse"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "ruido fuerte", "pre_en": "", "pre_ec": "", "pre_ri": "esconderse", "pre_rc": "" },
-                "fase2": { "cond_ei": "ruido fuerte", "cond_en": "caja de petardos", "cond_ec": "", "cond_ri": "esconderse", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "caja de petardos", "post_ri": "", "post_rc": "esconderse" }
-            }
-        },
-        {
-            "id": 10,
-            "descripcion": "Queremos lograr que señoras de mediana edad y con buen poder adquisitivo sientan deseos de llevarse una cafetera a casa.",
-            "fichas_respuesta": ["George Clooney", "cafetera", "atracción"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "George Clooney", "pre_en": "", "pre_ec": "", "pre_ri": "atracción", "pre_rc": "" },
-                "fase2": { "cond_ei": "George Clooney", "cond_en": "cafetera", "cond_ec": "", "cond_ri": "atracción", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "cafetera", "post_ri": "", "post_rc": "atracción" }
-            }
-        }
-    ];
-
-    let examenCondiciones = [];
-    let respuestasCorrectas = {};
-    let condicionActual = 0;
-    let timer;
-    let tiempoRestante = 60;
-    let columnaOrdenActual = [];
-    let resultadosExamen = [];
-
-    const columnKeys = ['ei', 'en', 'ec', 'ri', 'rc'];
-    const columnNames = {
-        'ei': 'E. I.',
-        'en': 'E. N.',
-        'ec': 'E. C.',
-        'ri': 'R. I.',
-        'rc': 'R. C.'
-    };
-
-    let fichaSeleccionada = null;
-
-    function normalizarTexto(texto) {
-        return texto
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .trim();
-    }
-
-    function shuffleArray(array) {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
-    }
-
-    function iniciarExamen() {
-        examenCondiciones = seleccionarCondicionamientosAleatorios(condicionamientos, 3);
-        condicionActual = 0;
-        resultadosExamen = [];
-        mostrarCondicionamiento(examenCondiciones[condicionActual]);
-        document.getElementById("portada").style.display = "none";
-        document.getElementById("actividad").style.display = "block";
-        document.getElementById("resultado").style.display = "none";
-        iniciarTemporizador();
-    }
-
-    function iniciarTemporizador() {
-        tiempoRestante = 60;
-        document.getElementById("timer").style.display = "block";
-        document.getElementById("timer").textContent = `Tiempo: ${tiempoRestante}s`;
-        timer = setInterval(() => {
-            tiempoRestante--;
-            document.getElementById("timer").textContent = `Tiempo: ${tiempoRestante}s`;
-            if (tiempoRestante <= 10) {
-                document.getElementById("timer").style.color = "darkred";
-                document.getElementById("timer").style.fontWeight = "bold";
-            }
-            if (tiempoRestante <= 0) {
-                clearInterval(timer);
-                guardarResultados();
-                validar(true);
-            }
-        }, 1000);
-    }
-
-    function seleccionarCondicionamientosAleatorios(arr, n) {
-        let resultado = [];
-        let indicesUsados = new Set();
-        while (resultado.length < n && resultado.length < arr.length) {
-            let indice = Math.floor(Math.random() * arr.length);
-            if (!indicesUsados.has(indice)) {
-                resultado.push(arr[indice]);
-                indicesUsados.add(indice);
-            }
-        }
-        return resultado;
-    }
-
-    function mostrarCondicionamiento(data) {
-        if (!data || !data.descripcion) {
-            console.error("Datos de condicionamiento inválidos:", data);
-            alert("Error al cargar el condicionamiento. Intenta nuevamente.");
-            return;
-        }
-        limpiarTabla();
-        if (fichaSeleccionada) {
-            fichaSeleccionada.classList.remove('selected');
-            fichaSeleccionada = null;
-        }
-        document.getElementById("descripcion").textContent = data.descripcion;
-        document.getElementById("numero-ejercicio").textContent = condicionActual + 1;
-        respuestasCorrectas = prepararRespuestas(data);
-        mostrarFichas(data.fichas_respuesta);
-        generarTabla(data);
-    }
-
-    function limpiarTabla() {
-        const tabla = document.getElementById("tabla-condicionamiento");
-        tabla.innerHTML = "";
-    }
-
-    function prepararRespuestas(data) {
-        return {
-            ...data.condicionamiento.fase1,
-            ...data.condicionamiento.fase2,
-            ...data.condicionamiento.fase3
-        };
-    }
-
-    function mostrarFichas(fichas) {
-        const fichasContainer = document.getElementById("fichas");
-        fichasContainer.innerHTML = "";
-
-        const fichasMezcladas = shuffleArray([...fichas]);
-
-        fichasMezcladas.forEach(ficha => {
-            const fichaElem = document.createElement("div");
-            fichaElem.classList.add("ficha");
-            fichaElem.textContent = ficha;
-            fichaElem.onclick = seleccionarFicha;
-            fichasContainer.appendChild(fichaElem);
-        });
-    }
-
-    function seleccionarFicha(event) {
-        const fichaElem = event.target;
-        if (fichaSeleccionada === fichaElem) {
-            fichaSeleccionada.classList.remove('selected');
-            fichaSeleccionada = null;
-        } else {
-            if (fichaSeleccionada) {
-                fichaSeleccionada.classList.remove('selected');
-            }
-            fichaSeleccionada = fichaElem;
-            fichaSeleccionada.classList.add('selected');
-        }
-    }
-
-    function generarTabla(data) {
-        const tabla = document.getElementById("tabla-condicionamiento");
-
-        columnaOrdenActual = shuffleArray([...columnKeys]);
-
-        const thead = document.createElement("thead");
-        const headerRow = document.createElement("tr");
-
-        const emptyHeader = document.createElement("th");
-        emptyHeader.textContent = "";
-        headerRow.appendChild(emptyHeader);
-
-        columnaOrdenActual.forEach(key => {
-            const th = document.createElement("th");
-            th.textContent = columnNames[key];
-            headerRow.appendChild(th);
-        });
-
-        thead.appendChild(headerRow);
-        tabla.appendChild(thead);
-
-        const tbody = document.createElement("tbody");
-
-        const fases = [
-            { nombre: 'Fase 1', clave: 'pre' },
-            { nombre: 'Fase 2', clave: 'cond' },
-            { nombre: 'Fase 3', clave: 'post' }
-        ];
-
-        fases.forEach(fase => {
-            const fila = document.createElement("tr");
-
-            const faseCell = document.createElement("td");
-            faseCell.classList.add("phase-label");
-            faseCell.textContent = fase.nombre;
-            fila.appendChild(faseCell);
-
-            columnaOrdenActual.forEach(key => {
-                const celda = document.createElement("td");
-                celda.classList.add("celda");
-                celda.dataset.key = key;
-                celda.dataset.phase = fase.clave;
-                celda.onclick = colocarFicha;
-                fila.appendChild(celda);
-            });
-
-            tbody.appendChild(fila);
-        });
-
-        tabla.appendChild(tbody);
-    }
-
-    function colocarFicha(event) {
-        const celda = event.target;
-        if (fichaSeleccionada) {
-            celda.textContent = fichaSeleccionada.textContent;
-        } else {
-            celda.textContent = "";
-        }
-    }
-
-    function reiniciarCeldas() {
-        const celdas = document.querySelectorAll('.table td.celda');
-        celdas.forEach(celda => {
-            celda.textContent = "";
-            celda.classList.remove('correcto', 'incorrecto');
-        });
-        if (fichaSeleccionada) {
-            fichaSeleccionada.classList.remove('selected');
-            fichaSeleccionada = null;
-        }
-    }
-
-    function guardarResultados() {
-        const celdas = document.querySelectorAll('.table td.celda');
-        let errores = 0;
-
-        celdas.forEach(celda => {
-            const key = celda.dataset.key;
-            const phase = celda.dataset.phase;
-            const fullKey = `${phase}_${key}`;
-            const respuestaEsperada = respuestasCorrectas[fullKey] ? normalizarTexto(respuestasCorrectas[fullKey]) : "";
-            const respuestaUsuario = normalizarTexto(celda.textContent);
-
-            if (respuestaEsperada === "" && respuestaUsuario !== "") {
-                errores++;
-                celda.classList.add('incorrecto');
-            } else if (respuestaEsperada !== "" && respuestaUsuario !== respuestaEsperada) {
-                errores++;
-                celda.classList.add('incorrecto');
-            } else {
-                celda.classList.add('correcto');
-            }
-        });
-
-        resultadosExamen.push({
-            "id": examenCondiciones[condicionActual].id,
-            "descripcion": examenCondiciones[condicionActual].descripcion,
-            "errores": errores
-        });
-    }
-
-    function validar(autoPasar = false) {
-        clearInterval(timer);
-        guardarResultados();
-
-        if (condicionActual < examenCondiciones.length - 1) {
-            setTimeout(() => {
-                condicionActual++;
-                mostrarCondicionamiento(examenCondiciones[condicionActual]);
-                reiniciarCeldas();
-                iniciarTemporizador();
-            }, autoPasar ? 500 : 1500);
-        } else {
-            setTimeout(() => {
-                finalizarExamen();
-            }, 1500);
-        }
-    }
-
-    function finalizarExamen() {
-        document.getElementById("actividad").style.display = "none";
-        document.getElementById("timer").style.display = "none";
-        document.getElementById("resultado").style.display = "block";
-        
-        const totalErrores = resultadosExamen.reduce((sum, result) => sum + result.errores, 0);
-        const totalCeldas = 45; // 3 ejercicios × 15 celdas cada uno
-        const correctas = totalCeldas - totalErrores;
-        const porcentaje = ((correctas / totalCeldas) * 100).toFixed(1);
-        const nota = ((correctas / totalCeldas) * 10).toFixed(2);
-        
-        let resultadoHTML = `
-            <div class="nota-final">Nota Final: ${nota} / 10</div>
-            <p><strong>Respuestas correctas:</strong> ${correctas} de ${totalCeldas} (${porcentaje}%)</p>
-            <p><strong>Errores totales:</strong> ${totalErrores}</p>
-            <hr>
-            <h3>Detalle por ejercicio:</h3>
-        `;
-        
-        resultadosExamen.forEach((resultado, index) => {
-            const celdasPorEjercicio = 15;
-            const correctasEjercicio = celdasPorEjercicio - resultado.errores;
-            resultadoHTML += `
-                <div class="resultado-item">
-                    <strong>Ejercicio ${index + 1}:</strong> ${correctasEjercicio}/${celdasPorEjercicio} correctas 
-                    (${resultado.errores} errores)
-                </div>
-            `;
-        });
-        
-        document.getElementById("resultado-final").innerHTML = resultadoHTML;
-    }
-
-    function descargarResultados() {
-        const totalErrores = resultadosExamen.reduce((sum, result) => sum + result.errores, 0);
-        const resultadoCompleto = [...resultadosExamen, { "total_errores": totalErrores }];
-        
-        const jsonStr = JSON.stringify(resultadoCompleto, null, 2);
-        const blob = new Blob([jsonStr], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "resultado_examen_" + new Date().toISOString().slice(0,10) + ".json";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    }
-
-    function reiniciarExamen() {
-        document.getElementById("resultado").style.display = "none";
-        document.getElementById("portada").style.display = "block";
-    }
-</script>
-
-</body>
-</html>
+const EXERCISES=3, SECONDS=60;
+const state={queue:[],index:0,records:[],current:null,lastIds:[],running:false,timer:null,startedAt:null,finishedAt:null,student:'',examId:''};
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function appendText(parent,label,value){const p=node('p');p.append(node('strong',label),document.createTextNode(value));parent.append(p);return p;}
+function focusTitle(id){$(id).focus({preventScroll:true});window.scrollTo(0,0);}
+function screen(id){for(const x of ['home','activity','results'])$(x).hidden=x!==id;}
+function rowLabel(title,sub){const th=node('th',title);th.scope='row';th.append(node('span',sub));return th;}
+function explanation(parent,c){parent.append(node('p',c.explanation));appendText(parent,'Antes: ',`${c.ei} (EI) → ${c.ri} (RI). ${c.en} (EN) todavía no provoca la respuesta que se estudia.`);appendText(parent,'Durante: ',`${c.en} (EN) + ${c.ei} (EI) → ${c.ri} (RI).`);appendText(parent,'Después: ',`${c.en} (EC) → ${c.rc} (RC), sin presentar el EI.`);}
+const format=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+function sum(records,fn){return records.reduce((a,r)=>a+fn(r),0);}
+function buildBank(){const bank=$('bank');bank.replaceChildren();for(const val of state.current.bank){const b=node('button',val,'chip');b.type='button';b.dataset.value=val;b.setAttribute('aria-pressed','false');b.draggable=true;b.addEventListener('click',()=>selectTool(state.current.tool===val?null:val));b.addEventListener('dragstart',e=>{if(!active()) {e.preventDefault();return;}selectTool(val);e.dataTransfer.setData('text/plain',val);e.dataTransfer.effectAllowed='copy';});bank.append(b);}const erase=node('button','Borrar');erase.id='erase';erase.type='button';erase.setAttribute('aria-pressed','false');erase.addEventListener('click',()=>selectTool(state.current.tool===''?null:''));bank.append(erase);}
+function renderTools(){const s=state.current;for(const b of $('bank').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.id==='erase'?s.tool==='':s.tool===b.dataset.value));$('tool-status').textContent=s.tool===null?'Ninguna ficha seleccionada. Elige una ficha para colocarla.':s.tool===''?'Modo borrar activo. Pulsa las celdas que quieras vaciar.':`Ficha seleccionada: ${s.tool}. Pulsa una celda para colocarla.`;}
+function active(){if(!state.running||!state.current||state.current.closed)return false;if(Date.now()>=state.current.deadline){submitExercise(true);return false;}return true;}
+function startExam(){if(state.running)return;const previous=new Set(state.lastIds);state.queue=[...shuffled(CASES.filter(c=>!previous.has(c.id))),...shuffled(CASES.filter(c=>previous.has(c.id)))].slice(0,EXERCISES);state.lastIds=state.queue.map(c=>c.id);state.index=0;state.records=[];state.student=$('student').value.trim();state.startedAt=new Date().toISOString();state.examId=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2,10)}`;state.finishedAt=null;state.running=true;$('transition').hidden=true;screen('activity');loadCase();}
+function loadCase(){clearInterval(state.timer);const c=state.queue[state.index];const s={data:c,expected:expectedFor(c),answer:blank(),history:[],tool:null,bank:shuffled([...new Set([c.ei,c.en,c.ri,c.rc])]),columns:shuffled(CONCEPTS),closed:false,deadline:Infinity,startedAt:0,readyAt:Infinity};state.current=s;$('position').textContent=`Ejercicio ${state.index+1} de ${state.queue.length}`;$('exercise-title').textContent=`Situación ${state.index+1}`;$('case').textContent=c.description;$('progress').value=state.index;$('submit').textContent=state.index===state.queue.length-1?'Entregar y finalizar':'Entregar ejercicio';buildGrid();buildBank();render();focusTitle('exercise-title');s.startedAt=Date.now();s.deadline=s.startedAt+SECONDS*1000;s.readyAt=s.startedAt+350;tick();state.timer=setInterval(tick,100);}
+function tick(){if(!state.running||!state.current||state.current.closed)return;const left=Math.max(0,state.current.deadline-Date.now());const seconds=Math.ceil(left/1000);$('timer').textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;$('time-progress').value=left/1000;$('timer-box').classList.toggle('urgent',seconds<=10);$('time-progress').classList.toggle('urgent',seconds<=10);if(!left)submitExercise(true);}
+function selectTool(tool){if(!active())return;state.current.tool=tool;renderTools();}
+function headerRow(table,columns,review=false){const thead=node('thead'),tr=node('tr'),first=node('th','Fase');first.scope='col';tr.append(first);for(const [,abbr,label] of columns){const th=node('th',abbr);th.scope='col';if(review){th.title=label;th.setAttribute('aria-label',`${abbr}: ${label}`);}tr.append(th);}thead.append(tr);table.append(thead);}
+function buildGrid(){const s=state.current,table=node('table',undefined,'matrix');headerRow(table,s.columns);const body=node('tbody');for(const [p,title] of PHASES){const tr=node('tr');const th=node('th',title);th.scope='row';tr.append(th);for(const [c,abbr] of s.columns){const key=`${p}_${c}`,td=node('td');td.dataset.key=key;const wrap=node('div',undefined,'cell-control'),slot=node('button','—','slot');slot.type='button';slot.id=`slot-${key}`;slot.dataset.label=`${title}, ${abbr}`;slot.addEventListener('click',()=>{if(!active()||state.current!==s)return;if(s.tool!==null)setAnswer(key,s.tool);else if(s.answer[key])selectTool(s.answer[key]);else $('tool-status').textContent='Selecciona primero una ficha del banco o activa el modo borrar.';});slot.addEventListener('keydown',e=>{if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();if(state.current===s)setAnswer(key,'');}});slot.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';slot.classList.add('over');});slot.addEventListener('dragleave',()=>slot.classList.remove('over'));slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('over');if(!active()||state.current!==s)return;const val=e.dataTransfer.getData('text/plain');if(s.bank.includes(val))setAnswer(key,val);});const remove=node('button','Quitar','remove');remove.type='button';remove.setAttribute('aria-label',`Quitar respuesta de ${title}, ${abbr}`);remove.addEventListener('click',()=>{if(state.current!==s)return;setAnswer(key,'');if(state.current===s)slot.focus();});wrap.append(slot,remove);td.append(wrap);tr.append(td);}body.append(tr);}table.append(body);$('grid').replaceChildren(table);}
+function change(mutator){if(!active())return;const s=state.current,next={...s.answer};mutator(next);if(KEYS.every(k=>next[k]===s.answer[k]))return;s.history.push({...s.answer});s.answer=next;render();}
+function setAnswer(key,val){change(a=>{a[key]=val;});}
+function render(){const s=state.current;for(const td of $('grid').querySelectorAll('td[data-key]')){const value=s.answer[td.dataset.key],slot=td.querySelector('.slot');slot.textContent=value||'—';slot.classList.toggle('filled',Boolean(value));td.querySelector('.remove').hidden=!value;slot.setAttribute('aria-label',`${slot.dataset.label}: ${value||'sin respuesta'}`);}renderTools();$('undo').disabled=!s.history.length;$('reset').disabled=!KEYS.some(k=>s.answer[k]);}
+function submitExercise(auto=false){const s=state.current;if(!state.running||!s||s.closed)return;const now=Date.now();if(!auto&&now<s.readyAt)return;const expired=now>=s.deadline;if(auto&&!expired)return;s.closed=true;clearInterval(state.timer);state.timer=null;const r=assess(s.answer,s.expected);state.records.push({data:s.data,answer:{...s.answer},expected:{...s.expected},columns:s.columns.map(c=>c[0]),stats:r,seconds:Math.min(SECONDS,Math.max(0,(now-s.startedAt)/1000)),automatic:expired});$('progress').value=state.records.length;if(state.index+1<state.queue.length){state.index++;$('transition').hidden=false;$('transition').textContent=expired?'Tiempo agotado. El ejercicio anterior se ha entregado automáticamente.':'Ejercicio anterior entregado. No se mostrará la corrección hasta el final.';loadCase();}else finish();}
+function staticTable(values,expected=null,columns=CONCEPTS){const wrap=node('div',undefined,'table-wrap');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Tabla de revisión');const table=node('table',undefined,'matrix');headerRow(table,columns,true);const body=node('tbody');for(const [p,title,sub] of PHASES){const tr=node('tr');tr.append(rowLabel(title,sub));for(const [c] of columns){const k=`${p}_${c}`,td=node('td',values[k]||'—');if(expected){if(values[k]!==expected[k]){td.className='bad';td.append(node('div',!values[k]?'Falta ficha':!expected[k]?'Debe quedar vacía':'Incorrecta','mark'));}else if(expected[k]){td.className='ok';td.append(node('div','Correcta','mark'));}}tr.append(td);}body.append(tr);}table.append(body);wrap.append(table);return wrap;}
+function finish(){clearInterval(state.timer);state.timer=null;state.running=false;state.finishedAt=new Date().toISOString();screen('results');const records=state.records,total=sum(records,r=>r.stats.total),points=sum(records,r=>r.stats.points),hits=sum(records,r=>r.stats.hits),extras=sum(records,r=>r.stats.extras);const summary=$('summary');summary.replaceChildren();if(state.student)appendText(summary,'Alumno/a: ',state.student);const grid=node('div',undefined,'score-grid');for(const [value,label] of [[`${format(points/total*10)} / 10`,'Calificación final'],[`${points} / ${total}`,'Puntos tras penalizaciones'],[`${records.filter(r=>!r.stats.errors).length} / ${records.length}`,'Ejercicios sin errores']]){const m=node('div',undefined,'metric');m.append(node('strong',value),node('span',label));grid.append(m);}summary.append(grid,node('p',`${hits} de ${total} elementos correctos · ${sum(records,r=>r.stats.missing)} omitidos · ${sum(records,r=>r.stats.wrong)} incorrectos · ${extras} colocaciones indebidas.`),node('p',`${records.filter(r=>r.automatic).length} entregas automáticas por tiempo agotado. Tiempo de resolución total: ${format(sum(records,r=>r.seconds))} s.`,'small'),node('p',`Identificador: ${state.examId} · ${new Date(state.finishedAt).toLocaleString('es-ES')}`,'small muted exam-id'));
+const concepts=$('concepts');concepts.replaceChildren();const stats=CONCEPTS.map(([k,abbr,label])=>{const hits=sum(records,r=>r.stats.byConcept[k].hits),n=sum(records,r=>r.stats.byConcept[k].total);return {k,abbr,label,hits,n,pct:n?100*hits/n:0};});for(const c of stats){const row=node('div',undefined,'concept'),p=node('progress');p.max=c.n;p.value=c.hits;p.setAttribute('aria-label',`${c.label}: ${c.hits} de ${c.n}`);row.append(node('span',`${c.abbr} · ${c.label}`),p,node('b',`${c.hits}/${c.n}`));concepts.append(row);}const diagnosis=$('diagnosis');diagnosis.replaceChildren(node('strong','Orientación para el repaso'));const weak=stats.filter(c=>c.hits<c.n).sort((a,b)=>a.pct-b.pct);diagnosis.append(node('p',weak.length?`Conviene revisar especialmente: ${weak.filter(c=>c.pct===weak[0].pct).map(c=>c.label.toLowerCase()).join(', ')}.`:'Has identificado correctamente todos los elementos requeridos.'));if(extras)diagnosis.append(node('p','Revisa qué elementos están ausentes en cada fase: no todas las celdas deben contener una ficha.'));
+const review=$('review');review.replaceChildren();records.forEach((r,i)=>{const d=node('details'),s=r.stats,columns=r.columns.map(k=>CONCEPTS.find(c=>c[0]===k));d.append(node('summary',`${i+1}. ${r.data.title} · ${format(s.points/s.total*10)} / 10`),node('p',r.data.description),node('p',`${s.hits}/${s.total} aciertos · ${s.extras} colocaciones indebidas · ${s.missing} omisiones · ${s.wrong} incorrectas. ${r.automatic?'Entrega automática':'Entrega voluntaria'} en ${format(r.seconds)} s.`,'small'),node('h3','Tu respuesta'),staticTable(r.answer,r.expected,columns),node('h3','Solución'),staticTable(r.expected,null,columns));explanation(d,r.data);review.append(d);});focusTitle('results-title');}
+function downloadResults(){if(state.running||!state.records.length)return;const records=state.records,total=sum(records,r=>r.stats.total),points=sum(records,r=>r.stats.points);const data=records.map((r,i)=>({id:r.data.id,descripcion:r.data.description,ejercicio:i+1,titulo:r.data.title,errores:r.stats.errors,aciertos:r.stats.hits,omitidas:r.stats.missing,incorrectas:r.stats.wrong,colocaciones_indebidas:r.stats.extras,puntos:r.stats.points,maximo:r.stats.total,nota:r.stats.points/r.stats.total*10,tiempo_segundos:Number(r.seconds.toFixed(2)),entrega_automatica:r.automatic,orden_columnas:r.columns,respuestas:r.answer,solucion:r.expected,conceptos:r.stats.byConcept}));data.push({total_errores:sum(records,r=>r.stats.errors),version:2,identificador:state.examId,alumno:state.student,inicio:state.startedAt,fin:state.finishedAt,puntos:points,maximo:total,nota:Number((points/total*10).toFixed(2)),total_aciertos:sum(records,r=>r.stats.hits),total_colocaciones_indebidas:sum(records,r=>r.stats.extras),limite_segundos_por_ejercicio:SECONDS});const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=`resultado_examen_${state.finishedAt.slice(0,10)}_${state.examId.slice(0,8)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('start').addEventListener('click',startExam);$('submit').addEventListener('click',()=>submitExercise());$('undo').addEventListener('click',()=>{if(!active())return;const s=state.current;if(!s.history.length)return;s.answer=s.history.pop();render();});$('reset').addEventListener('click',()=>change(a=>Object.assign(a,blank())));$('download').addEventListener('click',downloadResults);$('print').addEventListener('click',()=>window.print());$('new').addEventListener('click',()=>{screen('home');focusTitle('home-title');});document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);window.addEventListener('beforeunload',e=>{if(state.running){e.preventDefault();e.returnValue='';}});let printStates=[];window.addEventListener('beforeprint',()=>{printStates=[...$('review').querySelectorAll('details')].map(d=>[d,d.open]);for(const [d] of printStates)d.open=true;});window.addEventListener('afterprint',()=>{for(const [d,open] of printStates)d.open=open;printStates=[];});$('bank-count').textContent=CASES.length;
+</script></body></html>

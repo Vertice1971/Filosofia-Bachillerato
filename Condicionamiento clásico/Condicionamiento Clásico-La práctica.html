@@ -1,545 +1,118 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Práctica de Condicionamiento Clásico</title>
-    <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            text-align: center; 
-            margin: 0; 
-            padding: 0; 
-            background-color: #f9f9f9;
-        }
-        .container { 
-            width: 90%; 
-            max-width: 800px; 
-            margin: auto; 
-            padding: 20px; 
-            background-color: #fff; 
-            box-shadow: 0 0 10px rgba(0,0,0,0.1); 
-            margin-top: 20px;
-            border-radius: 8px;
-        }
-        .btn { 
-            padding: 10px 20px; 
-            margin: 10px; 
-            cursor: pointer; 
-            background-color: #007BFF;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            transition: background-color 0.3s;
-            font-size: 16px;
-        }
-        .btn:hover { 
-            background-color: #0056b3; 
-        }
-        .btn:disabled {
-            background-color: #6c757d;
-            cursor: not-allowed;
-        }
-        .table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin: 20px 0; 
-        }
-        .table th, .table td { 
-            border: 1px solid #000; 
-            padding: 10px; 
-            text-align: center; 
-            vertical-align: middle;
-        }
-        .header { 
-            font-weight: bold; 
-            background-color: #f2f2f2; 
-        }
-        .phase-label { 
-            font-weight: bold; 
-            background-color: #e9ecef;
-        }
-        .ficha { 
-            display: inline-block; 
-            padding: 10px 15px; 
-            margin: 5px; 
-            border: 1px solid #000; 
-            cursor: pointer; 
-            font-size: 16px; 
-            background-color: #ffc107;
-            border-radius: 5px;
-            user-select: none;
-            transition: all 0.3s;
-        }
-        .ficha:hover {
-            transform: scale(1.05);
-        }
-        .ficha.selected {
-            background-color: #28a745;
-            color: #fff;
-            border-color: #1e7e34;
-        }
-        .celda.correcto {
-            background-color: #d4edda !important;
-            border-color: #28a745 !important;
-        }
-        .celda.incorrecto {
-            background-color: #f8d7da !important;
-            border-color: #dc3545 !important;
-        }
-        #fichas { 
-            display: flex; 
-            flex-wrap: wrap; 
-            justify-content: center; 
-            margin-top: 20px;
-        }
-        .progreso {
-            background-color: #e9ecef;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-        .mensaje-validacion {
-            padding: 15px;
-            border-radius: 5px;
-            margin: 15px 0;
-            font-weight: bold;
-        }
-        .mensaje-correcto {
-            background-color: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        .mensaje-error {
-            background-color: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        #resultado-final {
-            background-color: #e7f3ff;
-            border: 2px solid #007BFF;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-        .resultado-item {
-            margin: 10px 0;
-            padding: 10px;
-            background: white;
-            border-radius: 5px;
-        }
-        .nota-final {
-            font-size: 24px;
-            font-weight: bold;
-            color: #007BFF;
-            margin: 20px 0;
-        }
-        @media (max-width: 600px) {
-            .table th, .table td { 
-                font-size: 14px; 
-                padding: 8px; 
-            }
-            .ficha { 
-                font-size: 14px; 
-                padding: 8px 12px; 
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica de condicionamiento clásico</title>
+<style>
+:root{color-scheme:light;--bg:#edf1f5;--paper:#fff;--ink:#172b3b;--muted:#526576;--line:#cbd5df;--primary:#215d86;--dark:#174565;--soft:#eef5fa;--ok:#17613b;--okbg:#e7f5ec;--bad:#9b3030;--badbg:#fff0ee;--accent:#f7ecd5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1060px;margin:24px auto;padding:0 16px 36px}header{margin-bottom:20px}h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:6px 0 10px}h2{font-size:1.35rem;line-height:1.35;margin:0 0 12px}h3{font-size:1.05rem;margin:14px 0 6px}p{margin:8px 0 12px}.eyebrow{font-size:.76rem;font-weight:750;letter-spacing:.13em;color:var(--primary);text-transform:uppercase}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,30px);box-shadow:0 4px 16px #172b3b0a}.muted{color:var(--muted)}.small{font-size:.88rem}.actions,.bank,.topline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.topline{justify-content:space-between}.actions{margin-top:16px}.actions .push{margin-left:auto}button,select{font:inherit}button{border:1px solid var(--line);border-radius:8px;padding:9px 14px;background:white;color:var(--ink);font-weight:650;cursor:pointer;min-height:44px}button:hover:not(:disabled){background:var(--soft);border-color:var(--primary)}button.primary{background:var(--primary);border-color:var(--primary);color:white}button.primary:hover:not(:disabled){background:var(--dark)}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #bc791e;outline-offset:3px}select{border:1px solid var(--line);border-radius:7px;background:white;padding:9px 12px;color:var(--ink)}[hidden]{display:none!important}.intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.info{padding:14px;background:var(--soft);border-radius:9px}.info p:last-child{margin-bottom:0}details{border:1px solid var(--line);border-radius:9px;padding:12px 15px;margin-top:15px}summary{cursor:pointer;font-weight:700;color:var(--primary)}details[open] summary{margin-bottom:10px}.theory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 20px;margin:0}.theory dt{font-weight:700}.theory dd{margin:0;color:var(--muted)}.progress{width:100%;height:8px;margin:10px 0 18px;accent-color:var(--primary);display:block}.case{font-size:1.08rem;line-height:1.55;border-left:4px solid var(--primary);padding:10px 15px;background:var(--soft);border-radius:0 8px 8px 0;margin:12px 0 18px}.bank{margin:10px 0 8px}.chip{background:var(--accent);border-color:#d8bf89;white-space:normal;text-align:center}.chip[aria-pressed=true],#erase[aria-pressed=true]{background:var(--primary);color:white;border-color:var(--primary)}.tool-status{min-height:1.6em;margin:4px 0 10px;color:var(--muted);font-size:.88rem}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin:14px 0 8px}.matrix{border-collapse:collapse;table-layout:fixed;width:100%;min-width:660px}.matrix th,.matrix td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;padding:6px;overflow-wrap:anywhere}.matrix tr:last-child>*{border-bottom:0}.matrix tr>*:last-child{border-right:0}.matrix thead th{background:#e8eef3;font-size:.93rem;padding:10px 4px}.matrix thead th:first-child{width:18%}.matrix tbody th{background:#f1f4f7;text-align:left;padding:10px;font-size:.9rem}.matrix tbody th span{display:block;color:var(--muted);font-weight:400;font-size:.78rem}.matrix td{height:92px;background:#fff}.cell-control{display:flex;flex-direction:column;align-items:stretch;gap:3px}.slot{min-height:58px;width:100%;padding:5px;border:1px dashed #b5c5d2;background:#f9fbfc;font-size:.88rem;line-height:1.25;font-weight:600;overflow-wrap:anywhere}.slot.filled{background:#edf4fa;border:1px solid #a7bed0;color:var(--dark)}.slot.over{outline:3px solid var(--primary);outline-offset:-3px}.remove{padding:2px 6px;min-height:27px;font-size:.72rem;color:var(--muted);align-self:center;border:0;background:transparent}.remove:hover:not(:disabled){color:var(--bad);background:var(--badbg)}.matrix td.ok{background:var(--okbg)}.matrix td.bad{background:var(--badbg)}.matrix td.ok .slot{border-color:var(--ok);color:var(--ok);background:transparent}.matrix td.bad .slot{border-color:var(--bad);color:var(--bad);background:transparent}.mark{font-size:.7rem;font-weight:700;line-height:1.15}.ok .mark{color:var(--ok)}.bad .mark{color:var(--bad)}.feedback{padding:13px 15px;border-radius:8px;margin-top:16px;border:1px solid var(--line);background:var(--soft)}.feedback.good{background:var(--okbg);border-color:#a6d4b8;color:var(--ok)}.feedback.needs{background:var(--badbg);border-color:#e7b6af;color:#7e2929}.feedback p:last-child{margin-bottom:0}.solution{padding:15px;margin-top:12px;border:1px solid #a6c1d6;border-radius:9px;background:#f3f8fc}.solution .matrix td,.review .matrix td{height:auto;min-height:42px;font-size:.85rem;padding:10px 5px}.solution .matrix,.review .matrix{min-width:610px}.score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}.metric{border:1px solid var(--line);border-radius:9px;padding:15px;background:#f8fafc}.metric strong{display:block;font-size:1.8rem;line-height:1.2;color:var(--primary);font-variant-numeric:tabular-nums}.metric span{font-size:.87rem;color:var(--muted)}.concept{display:grid;grid-template-columns:minmax(0,1fr) 100px 65px;align-items:center;gap:10px;margin:8px 0}.concept progress{width:100%;accent-color:var(--primary)}.concept b{text-align:right;font-size:.88rem}.review details{margin-top:10px}.review table{margin:0}.review .bad{color:var(--bad)}.review .ok{color:var(--ok)}.review .small{margin-top:8px}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}footer{color:var(--muted);font-size:.82rem;text-align:center;margin:20px 0 0}@media(max-width:650px){main{margin:12px auto;padding:0 10px 24px}.intro-grid{grid-template-columns:1fr}.theory{grid-template-columns:1fr;gap:2px}.theory dd{margin-bottom:8px}.score-grid{grid-template-columns:1fr}.actions .push{margin-left:0}.concept{grid-template-columns:minmax(0,1fr) 75px 54px}.panel{padding:15px}.table-wrap{margin-left:-3px;margin-right:-3px}.actions button{flex-grow:1}.bank button{font-size:.92rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}@media print{body{background:white}main{max-width:none;margin:0;padding:0}.panel{box-shadow:none;border:0}.actions,footer{display:none!important}.table-wrap{overflow:visible}.matrix{min-width:0!important}.review details{break-inside:avoid}}
+</style>
 </head>
 <body>
-
-<div id="portada" class="container">
-    <h1>Práctica de Condicionamiento Clásico</h1>
-    <p>Pulsa el botón para comenzar la práctica. Se cargarán cinco condicionamientos al azar.</p>
-    <p><em>En esta práctica recibirás retroalimentación inmediata después de cada ejercicio.</em></p>
-    <button class="btn" onclick="iniciarPractica()">Comenzar Práctica</button>
-</div>
-
-<div id="actividad" class="container" style="display: none;">
-    <div class="progreso">
-        <strong>Ejercicio <span id="numero-ejercicio"></span> de 5</strong>
-    </div>
-    
-    <h2 id="descripcion"></h2>
-    
-    <div id="mensaje-validacion" style="display: none;"></div>
-    
-    <table class="table">
-        <tr>
-            <th></th>
-            <th>E. I.</th>
-            <th>E. N.</th>
-            <th>E. C.</th>
-            <th>R. I.</th>
-            <th>R. C.</th>
-        </tr>
-        <tr>
-            <td class="phase-label">Fase 1</td>
-            <td id="pre_ei" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="pre_en" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="pre_ec" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="pre_ri" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="pre_rc" class="celda" onclick="colocarFicha(event)"></td>
-        </tr>
-        <tr>
-            <td class="phase-label">Fase 2</td>
-            <td id="cond_ei" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="cond_en" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="cond_ec" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="cond_ri" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="cond_rc" class="celda" onclick="colocarFicha(event)"></td>
-        </tr>
-        <tr>
-            <td class="phase-label">Fase 3</td>
-            <td id="post_ei" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="post_en" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="post_ec" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="post_ri" class="celda" onclick="colocarFicha(event)"></td>
-            <td id="post_rc" class="celda" onclick="colocarFicha(event)"></td>
-        </tr>
-    </table>
-    <div id="fichas"></div>
-    <button class="btn" id="btn-validar" onclick="validar()">Validar Respuesta</button>
-    <button class="btn" id="btn-siguiente" onclick="siguiente()" style="display: none;">Siguiente Ejercicio</button>
-    <button class="btn" onclick="reiniciarCeldas()">Reiniciar Celdas</button>
-</div>
-
-<div id="resultado" class="container" style="display: none;">
-    <h1>¡Práctica Finalizada!</h1>
-    <div id="resultado-final"></div>
-    <button class="btn" onclick="reiniciarPractica()">Realizar Nueva Práctica</button>
-</div>
-
+<main>
+<header><div class="eyebrow">Psicología · Procesos de aprendizaje</div><h1>Práctica de condicionamiento clásico</h1><p class="muted">Identifica los estímulos y las respuestas en las tres fases del aprendizaje asociativo.</p></header>
+<section id="home" class="panel" aria-labelledby="home-title">
+<h2 id="home-title" tabindex="-1">Comenzar la práctica</h2>
+<p>El banco contiene <strong id="bank-count"></strong> situaciones de condicionamiento clásico. Los ejercicios se eligen al azar, sin repetir casos dentro de una misma práctica. Todos utilizan la misma estructura y no hay niveles de dificultad.</p>
+<div class="intro-grid"><div class="info"><strong>Resuelve y comprueba</strong><p>Selecciona una ficha y pulsa las celdas que correspondan. Puedes reutilizar las fichas, sustituirlas, borrarlas o deshacer cambios antes de comprobar.</p></div><div class="info"><strong>Aprende de los errores</strong><p>Tras la primera comprobación podrás rectificar tantas veces como quieras, consultar pistas y estudiar la solución. La nota inicial y tu progreso posterior se registran por separado.</p></div></div>
+<div id="home-theory"></div>
+<div class="actions"><label for="count"><strong>Ejercicios por práctica</strong></label><select id="count"><option value="5" selected>5 ejercicios</option><option value="10">10 ejercicios</option><option value="15">15 ejercicios</option><option value="30">30 ejercicios (todos)</option></select><button id="start" class="primary">Comenzar práctica</button></div>
+<details><summary>Cómo se calcula la nota</summary><p>Las celdas que deben contener una ficha son las que suman puntos. Cada acierto en ellas suma uno; cada ficha colocada en una celda que debe quedar vacía resta uno. Las respuestas incorrectas en celdas que requieren ficha no suman. El mínimo por ejercicio es cero. Las celdas vacías correctas no suman puntos.</p><p>La nota sobre diez se calcula a partir de la primera comprobación de cada ejercicio. Las rectificaciones y la consulta de soluciones no alteran esa nota: se reflejan en el informe de aprendizaje.</p></details>
+</section>
+<section id="activity" class="panel" hidden aria-labelledby="exercise-title">
+<div class="topline"><strong id="position"></strong><button id="exit" class="small">Salir de la práctica</button></div>
+<progress id="progress" class="progress" aria-label="Ejercicios comprobados"></progress>
+<h2 id="exercise-title" tabindex="-1"></h2><p id="case" class="case"></p>
+<div id="activity-theory"></div>
+<h3>Fichas disponibles</h3><p class="small muted">Selecciona una ficha y después una celda, o arrástrala. Puedes utilizarla varias veces. Para sustituir una respuesta, coloca otra ficha encima; para eliminarla, pulsa «Quitar» o activa «Borrar».</p>
+<div id="bank" class="bank" aria-label="Fichas reutilizables"></div>
+<p id="tool-status" class="tool-status" role="status" aria-live="polite"></p>
+<div id="grid" class="table-wrap" role="region" aria-label="Tabla de respuestas; desplazamiento horizontal si es necesario" tabindex="0"></div>
+<p class="small muted">No todas las celdas deben rellenarse. El estímulo neutro no provoca inicialmente la respuesta que se va a condicionar.</p>
+<div class="actions"><button id="undo">Deshacer</button><button id="reset">Vaciar tabla</button><button id="check" class="primary push">Comprobar respuesta</button></div>
+<div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+<div id="learning-actions" class="actions" hidden><button id="hint">Ver pista</button><button id="show-solution">Ver solución explicada</button><button id="next" class="primary push">Siguiente ejercicio</button></div>
+<div id="hint-box" class="feedback" hidden></div><div id="solution" class="solution" hidden></div>
+</section>
+<section id="results" class="panel" hidden aria-labelledby="results-title"><h2 id="results-title" tabindex="-1">Resultados de la práctica</h2><div id="summary"></div><h3>Identificación de conceptos en la primera comprobación</h3><p class="small muted">El porcentaje de cada concepto mide las fichas correctas en las celdas en que ese concepto debía aparecer. Las colocaciones indebidas en celdas vacías se penalizan aparte en la nota.</p><div id="concepts"></div><div id="diagnosis" class="info" style="margin-top:15px"></div><h3>Revisión de los ejercicios</h3><p class="small muted">Abre cada ejercicio para comparar tu primera respuesta con la solución y leer su explicación.</p><div id="review" class="review"></div><div class="actions"><button id="retry" class="primary">Practicar los ejercicios con errores</button><button id="new">Nueva práctica</button><button id="print">Imprimir resultados</button></div></section>
+<footer>Condicionamiento clásico · Práctica interactiva de aprendizaje</footer>
+</main>
 <script>
-    const condicionamientos = [
-        {
-            "id": 1,
-            "descripcion": "Queremos lograr que un perro salive cuando escucha una campana.",
-            "fichas_respuesta": ["comida", "campana", "salivación"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "comida", "pre_en": "", "pre_ec": "", "pre_ri": "salivación", "pre_rc": "" },
-                "fase2": { "cond_ei": "comida", "cond_en": "campana", "cond_ec": "", "cond_ri": "salivación", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "campana", "post_ri": "", "post_rc": "salivación" }
-            }
-        },
-        {
-            "id": 2,
-            "descripcion": "Queremos lograr que un perro aumente su frecuencia cardíaca cuando escucha el himno nacional francés.",
-            "fichas_respuesta": ["perrita en celo", "himno nacional francés", "aumento de frecuencia cardíaca"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "perrita en celo", "pre_en": "", "pre_ec": "", "pre_ri": "aumento de frecuencia cardíaca", "pre_rc": "" },
-                "fase2": { "cond_ei": "perrita en celo", "cond_en": "himno nacional francés", "cond_ec": "", "cond_ri": "aumento de frecuencia cardíaca", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "himno nacional francés", "post_ri": "", "post_rc": "aumento de frecuencia cardíaca" }
-            }
-        },
-        {
-            "id": 3,
-            "descripcion": "Queremos lograr que una persona sienta náuseas cuando ve escenas de violencia.",
-            "fichas_respuesta": ["tóxico", "escenas de violencia", "náuseas"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "tóxico", "pre_en": "", "pre_ec": "", "pre_ri": "náuseas", "pre_rc": "" },
-                "fase2": { "cond_ei": "tóxico", "cond_en": "escenas de violencia", "cond_ec": "", "cond_ri": "náuseas", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "escenas de violencia", "post_ri": "", "post_rc": "náuseas" }
-            }
-        },
-        {
-            "id": 4,
-            "descripcion": "Queremos lograr que un niño llore cada vez que ve una bata blanca.",
-            "fichas_respuesta": ["pinchazo", "bata blanca", "llanto"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "pinchazo", "pre_en": "", "pre_ec": "", "pre_ri": "llanto", "pre_rc": "" },
-                "fase2": { "cond_ei": "pinchazo", "cond_en": "bata blanca", "cond_ec": "", "cond_ri": "llanto", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "bata blanca", "post_ri": "", "post_rc": "llanto" }
-            }
-        },
-        {
-            "id": 5,
-            "descripcion": "Queremos lograr que una persona sienta desagrado al ver un cigarrillo.",
-            "fichas_respuesta": ["descargas eléctricas", "cigarrillo", "desagrado"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "descargas eléctricas", "pre_en": "", "pre_ec": "", "pre_ri": "desagrado", "pre_rc": "" },
-                "fase2": { "cond_ei": "descargas eléctricas", "cond_en": "cigarrillo", "cond_ec": "", "cond_ri": "desagrado", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "cigarrillo", "post_ri": "", "post_rc": "desagrado" }
-            }
-        },
-        {
-            "id": 6,
-            "descripcion": "Nuestro gato cada vez que ve un anuncio de aspiradoras en la tele se asusta.",
-            "fichas_respuesta": ["ruido de la aspiradora", "imagen de la aspiradora", "asustarse"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "ruido de la aspiradora", "pre_en": "", "pre_ec": "", "pre_ri": "asustarse", "pre_rc": "" },
-                "fase2": { "cond_ei": "ruido de la aspiradora", "cond_en": "imagen de la aspiradora", "cond_ec": "", "cond_ri": "asustarse", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "imagen de la aspiradora", "post_ri": "", "post_rc": "asustarse" }
-            }
-        },
-        {
-            "id": 7,
-            "descripcion": "Queremos lograr que unos niños sientan alivio de dolor de cabeza al oler rosas.",
-            "fichas_respuesta": ["ibuprofeno", "olor de rosas", "alivio del dolor de cabeza"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "ibuprofeno", "pre_en": "", "pre_ec": "", "pre_ri": "alivio del dolor de cabeza", "pre_rc": "" },
-                "fase2": { "cond_ei": "ibuprofeno", "cond_en": "olor de rosas", "cond_ec": "", "cond_ri": "alivio del dolor de cabeza", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "olor de rosas", "post_ri": "", "post_rc": "alivio del dolor de cabeza" }
-            }
-        },
-        {
-            "id": 8,
-            "descripcion": "Hay personas que solo con oír cómo se abre la lata de un refresco sienten una especie de frescor.",
-            "fichas_respuesta": ["sabor del refresco", "sonido de la lata abriéndose", "frescor"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "sabor del refresco", "pre_en": "", "pre_ec": "", "pre_ri": "frescor", "pre_rc": "" },
-                "fase2": { "cond_ei": "sabor del refresco", "cond_en": "sonido de la lata abriéndose", "cond_ec": "", "cond_ri": "frescor", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "sonido de la lata abriéndose", "post_ri": "", "post_rc": "frescor" }
-            }
-        },
-        {
-            "id": 9,
-            "descripcion": "Queremos lograr que un perro se esconda al ver una caja de petardos.",
-            "fichas_respuesta": ["ruido fuerte", "caja de petardos", "esconderse"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "ruido fuerte", "pre_en": "", "pre_ec": "", "pre_ri": "esconderse", "pre_rc": "" },
-                "fase2": { "cond_ei": "ruido fuerte", "cond_en": "caja de petardos", "cond_ec": "", "cond_ri": "esconderse", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "caja de petardos", "post_ri": "", "post_rc": "esconderse" }
-            }
-        },
-        {
-            "id": 10,
-            "descripcion": "Queremos lograr que señoras de mediana edad y con buen poder adquisitivo sientan deseos de llevarse una cafetera a casa.",
-            "fichas_respuesta": ["George Clooney", "cafetera", "atracción"],
-            "condicionamiento": {
-                "fase1": { "pre_ei": "George Clooney", "pre_en": "", "pre_ec": "", "pre_ri": "atracción", "pre_rc": "" },
-                "fase2": { "cond_ei": "George Clooney", "cond_en": "cafetera", "cond_ec": "", "cond_ri": "atracción", "cond_rc": "" },
-                "fase3": { "post_ei": "", "post_en": "", "post_ec": "cafetera", "post_ri": "", "post_rc": "atracción" }
-            }
-        }
-    ];
-
-    let practicaCondiciones = [];
-    let respuestasCorrectas = {};
-    let condicionActual = 0;
-    let resultadoPractica = [];
-    let fichaSeleccionada = null;
-    let validado = false;
-
-    function normalizarTexto(texto) {
-        return texto
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .trim();
-    }
-
-    function shuffleArray(array) {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
-    }
-
-    function iniciarPractica() {
-        practicaCondiciones = seleccionarCondicionamientosAleatorios(condicionamientos, 5);
-        condicionActual = 0;
-        resultadoPractica = [];
-        mostrarCondicionamiento(practicaCondiciones[condicionActual]);
-        document.getElementById("portada").style.display = "none";
-        document.getElementById("actividad").style.display = "block";
-        document.getElementById("resultado").style.display = "none";
-    }
-
-    function seleccionarCondicionamientosAleatorios(arr, n) {
-        let resultado = [];
-        let indicesUsados = new Set();
-        while (resultado.length < n && resultado.length < arr.length) {
-            let indice = Math.floor(Math.random() * arr.length);
-            if (!indicesUsados.has(indice)) {
-                resultado.push(arr[indice]);
-                indicesUsados.add(indice);
-            }
-        }
-        return resultado;
-    }
-
-    function mostrarCondicionamiento(data) {
-        limpiarTabla();
-        validado = false;
-        document.getElementById("mensaje-validacion").style.display = "none";
-        document.getElementById("btn-validar").style.display = "inline-block";
-        document.getElementById("btn-siguiente").style.display = "none";
-        
-        if (fichaSeleccionada) {
-            fichaSeleccionada.classList.remove('selected');
-            fichaSeleccionada = null;
-        }
-        
-        document.getElementById("descripcion").textContent = data.descripcion;
-        document.getElementById("numero-ejercicio").textContent = condicionActual + 1;
-        respuestasCorrectas = prepararRespuestas(data);
-        mostrarFichas(data.fichas_respuesta);
-    }
-
-    function limpiarTabla() {
-        const celdas = document.querySelectorAll('.table td.celda');
-        celdas.forEach(celda => {
-            celda.textContent = "";
-            celda.classList.remove('correcto', 'incorrecto');
-        });
-    }
-
-    function prepararRespuestas(data) {
-        return {
-            ...data.condicionamiento.fase1,
-            ...data.condicionamiento.fase2,
-            ...data.condicionamiento.fase3
-        };
-    }
-
-    function mostrarFichas(fichas) {
-        const fichasContainer = document.getElementById("fichas");
-        fichasContainer.innerHTML = "";
-        
-        const fichasMezcladas = shuffleArray([...fichas]);
-
-        fichasMezcladas.forEach(ficha => {
-            const fichaElem = document.createElement("div");
-            fichaElem.classList.add("ficha");
-            fichaElem.textContent = ficha;
-            fichaElem.onclick = seleccionarFicha;
-            fichasContainer.appendChild(fichaElem);
-        });
-    }
-
-    function seleccionarFicha(event) {
-        if (validado) return; // No permitir selección después de validar
-        
-        const fichaElem = event.target;
-        if (fichaSeleccionada === fichaElem) {
-            fichaSeleccionada.classList.remove('selected');
-            fichaSeleccionada = null;
-        } else {
-            if (fichaSeleccionada) {
-                fichaSeleccionada.classList.remove('selected');
-            }
-            fichaSeleccionada = fichaElem;
-            fichaSeleccionada.classList.add('selected');
-        }
-    }
-
-    function colocarFicha(event) {
-        if (validado) return; // No permitir cambios después de validar
-        
-        const celda = event.target;
-        if (fichaSeleccionada) {
-            celda.textContent = fichaSeleccionada.textContent;
-        } else {
-            celda.textContent = "";
-        }
-    }
-
-    function reiniciarCeldas() {
-        if (validado) return; // No permitir reiniciar después de validar
-        
-        limpiarTabla();
-        if (fichaSeleccionada) {
-            fichaSeleccionada.classList.remove('selected');
-            fichaSeleccionada = null;
-        }
-    }
-
-    function validar() {
-        if (validado) return; // Evitar validar dos veces
-        
-        let errores = 0;
-        const celdas = document.querySelectorAll('.table td.celda');
-        
-        celdas.forEach(celda => {
-            const id = celda.id;
-            const respuestaEsperada = respuestasCorrectas[id] ? normalizarTexto(respuestasCorrectas[id]) : "";
-            const respuestaUsuario = normalizarTexto(celda.textContent);
-            
-            if (respuestaEsperada === "" && respuestaUsuario !== "") {
-                errores++;
-                celda.classList.add('incorrecto');
-            } else if (respuestaEsperada !== "" && respuestaUsuario !== respuestaEsperada) {
-                errores++;
-                celda.classList.add('incorrecto');
-            } else {
-                celda.classList.add('correcto');
-            }
-        });
-
-        validado = true;
-        
-        // Guardar resultado
-        resultadoPractica.push({
-            "id": practicaCondiciones[condicionActual].id,
-            "descripcion": practicaCondiciones[condicionActual].descripcion,
-            "errores": errores
-        });
-
-        // Mostrar mensaje
-        const mensajeDiv = document.getElementById("mensaje-validacion");
-        if (errores === 0) {
-            mensajeDiv.className = "mensaje-validacion mensaje-correcto";
-            mensajeDiv.textContent = "¡Perfecto! Todas las respuestas son correctas. 🎉";
-        } else {
-            mensajeDiv.className = "mensaje-validacion mensaje-error";
-            mensajeDiv.textContent = `Tienes ${errores} ${errores === 1 ? 'error' : 'errores'}. Revisa las celdas marcadas en rojo.`;
-        }
-        mensajeDiv.style.display = "block";
-        
-        // Cambiar botones
-        document.getElementById("btn-validar").style.display = "none";
-        document.getElementById("btn-siguiente").style.display = "inline-block";
-    }
-
-    function siguiente() {
-        if (condicionActual < practicaCondiciones.length - 1) {
-            condicionActual++;
-            mostrarCondicionamiento(practicaCondiciones[condicionActual]);
-        } else {
-            finalizarPractica();
-        }
-    }
-
-    function finalizarPractica() {
-        document.getElementById("actividad").style.display = "none";
-        document.getElementById("resultado").style.display = "block";
-        
-        const totalErrores = resultadoPractica.reduce((sum, result) => sum + result.errores, 0);
-        const totalCeldas = 75; // 5 ejercicios × 15 celdas cada uno
-        const correctas = totalCeldas - totalErrores;
-        const porcentaje = ((correctas / totalCeldas) * 100).toFixed(1);
-        const nota = ((correctas / totalCeldas) * 10).toFixed(2);
-        
-        let resultadoHTML = `
-            <div class="nota-final">Nota Final: ${nota} / 10</div>
-            <p><strong>Respuestas correctas:</strong> ${correctas} de ${totalCeldas} (${porcentaje}%)</p>
-            <p><strong>Errores totales:</strong> ${totalErrores}</p>
-            <hr>
-            <h3>Detalle por ejercicio:</h3>
-        `;
-        
-        resultadoPractica.forEach((resultado, index) => {
-            const celdasPorEjercicio = 15;
-            const correctasEjercicio = celdasPorEjercicio - resultado.errores;
-            const emoji = resultado.errores === 0 ? "✅" : resultado.errores <= 3 ? "👍" : "📝";
-            resultadoHTML += `
-                <div class="resultado-item">
-                    ${emoji} <strong>Ejercicio ${index + 1}:</strong> ${correctasEjercicio}/${celdasPorEjercicio} correctas 
-                    ${resultado.errores > 0 ? `(${resultado.errores} errores)` : '(¡Perfecto!)'}
-                </div>
-            `;
-        });
-        
-        document.getElementById("resultado-final").innerHTML = resultadoHTML;
-    }
-
-    function reiniciarPractica() {
-        document.getElementById("resultado").style.display = "none";
-        document.getElementById("portada").style.display = "block";
-    }
+'use strict';
+// BANCO DE EJERCICIOS. Para añadir un caso, basta con definir sus cuatro elementos y la explicación.
+// EI: estímulo incondicionado; EN: estímulo inicialmente neutro; RI y RC: respuestas.
+// Las situaciones son ejemplos didácticos, no instrucciones para realizar experimentos.
+const rawCases = [
+["El perro y la campana", "Un perro saliva al recibir comida. Durante varias ocasiones oye una campana justo antes de comer. Al cabo de un tiempo, saliva al oír la campana aunque no haya comida.", "comida", "sonido de la campana", "salivación", "salivación", "La comida provoca salivación sin aprendizaje previo. El sonido, inicialmente neutro respecto de la salivación, acaba anunciando la comida y provoca por sí solo esa respuesta."],
+["El perro y la melodía", "Un perro muestra una aceleración del pulso al detectar el olor de una perra en celo. En una situación hipotética, ese olor coincide repetidamente con una melodía. Después, la melodía sola acelera su pulso.", "olor de la perra en celo", "melodía", "aceleración del pulso", "aceleración del pulso", "En el caso descrito, el olor provoca una reacción fisiológica previa al aprendizaje de la melodía. Por asociación, esta adquiere la capacidad de desencadenarla."],
+["Las imágenes y las náuseas", "En una situación ficticia, una persona que ya siente náuseas al sufrir un mareo intenso ve en varias ocasiones unas imágenes de violencia mientras está mareada. Más tarde, esas imágenes, que antes no le producían náuseas, se las provocan sin estar mareada.", "mareo intenso", "imágenes de violencia", "náuseas", "náuseas", "El mareo produce las náuseas sin que sea necesario asociarlo a las imágenes. Estas adquieren esa capacidad después de coincidir con el malestar. Se trata de un supuesto explicativo, no de una técnica que deba aplicarse."],
+["La bata blanca", "Un niño llora al sentir el dolor de un pinchazo. En varias visitas médicas, ve una bata blanca justo antes del pinchazo. Finalmente, llora al ver la bata aunque nadie le pinche.", "dolor del pinchazo", "bata blanca", "llanto", "llanto", "La reacción inicial depende del dolor. La bata pasa de ser una señal neutra a anticipar el pinchazo y termina provocando el llanto sin él."],
+["El cigarrillo", "El humo del tabaco irrita la garganta de una persona y le provoca tos. Al coincidir repetidamente la visión de un cigarrillo encendido con esa irritación, acaba tosiendo al ver un cigarrillo encendido a distancia, antes de inhalar humo.", "irritación por el humo", "imagen del cigarrillo encendido", "tos", "tos", "La irritación desencadena la tos de forma refleja. La imagen, inicialmente neutra respecto de la tos, puede convertirse en señal del estímulo irritante y desencadenar una respuesta anticipatoria en el caso planteado."],
+["El gato y la aspiradora", "El ruido fuerte de una aspiradora sobresalta a un gato. Después de verla y oírla funcionar repetidamente, el gato se sobresalta al ver la aspiradora apagada.", "ruido fuerte de la aspiradora", "imagen de la aspiradora", "sobresalto", "sobresalto", "El ruido intenso provoca sobresalto sin aprendizaje previo. La apariencia de la aspiradora, asociada al ruido, acaba provocándolo por sí sola."],
+["El olor a rosas", "En un supuesto didáctico, un paciente siente alivio del dolor de cabeza después de tomar un analgésico. Varias veces coincide un olor a rosas con ese alivio. Más adelante experimenta cierto alivio al percibir el olor, sin tomar el fármaco.", "efecto del analgésico", "olor a rosas", "alivio del dolor", "alivio del dolor", "El efecto farmacológico produce el alivio inicial. El olor puede llegar a provocar una respuesta aprendida de alivio. Es un ejemplo hipotético de respuesta placebo condicionada, no una alternativa a la medicación indicada."],
+["La lata de refresco", "Un refresco frío produce sensación de frescor en la boca. Cada vez que una persona lo bebe, oye primero el sonido de la lata al abrirse. Después, ese sonido solo le evoca una sensación anticipada de frescor.", "refresco frío en la boca", "sonido de la lata al abrirse", "sensación de frescor", "sensación anticipada de frescor", "El contacto con el líquido frío produce el frescor inicial. El sonido se asocia a ese contacto y llega a suscitar una sensación anticipada. Las respuestas se parecen, aunque no son exactamente iguales."],
+["La caja de petardos", "Un perro se sobresalta cuando oye estallar un petardo. Antes de varias explosiones ha visto la misma caja de petardos. Finalmente, se sobresalta al ver la caja cerrada, sin que estalle ninguno.", "estallido del petardo", "caja de petardos", "sobresalto", "sobresalto", "El estallido provoca sobresalto por su intensidad. La caja se convierte en señal anticipatoria de ese ruido."],
+["La cafetera", "El chorro de vapor de una cafetera industrial produce un ruido súbito que sobresalta a una persona. Varias veces ve encenderse una luz azul justo antes del ruido. Después, la luz sola le provoca sobresalto.", "ruido súbito del vapor", "luz azul de la cafetera", "sobresalto", "sobresalto", "El ruido es el desencadenante inicial. La luz azul, que antes no sobresaltaba a la persona, adquiere esa función después de anunciar repetidamente el ruido."],
+["El limón", "Una persona saliva al probar zumo de limón. Cada vez que lo prueba oye previamente una breve nota musical. Tras varias ocasiones, comienza a salivar al escuchar la nota sin probar el zumo.", "sabor del limón", "nota musical", "salivación", "salivación", "El sabor ácido provoca salivación de manera natural. La nota musical adquiere la capacidad de provocarla por su asociación repetida con el sabor."],
+["El frasco de encurtidos", "El sabor del vinagre de unos encurtidos provoca salivación. Una persona ve siempre una etiqueta con un dibujo de un barco antes de probarlos. Con el tiempo, el dibujo solo le hace salivar.", "sabor del vinagre", "dibujo del barco", "salivación", "salivación", "El vinagre provoca la respuesta inicial. El dibujo era neutro respecto de esa respuesta, pero termina desencadenándola al anunciar repetidamente el sabor."],
+["La luz y el parpadeo", "Un soplo de aire dirigido hacia el ojo provoca un parpadeo reflejo. En un ejemplo de laboratorio, se enciende una luz tenue antes de cada soplo. Tras varios emparejamientos, la luz provoca parpadeo sin soplo.", "soplo de aire", "luz tenue", "parpadeo", "parpadeo", "El soplo activa el reflejo de parpadeo. La luz, inicialmente neutra, llega a activar una respuesta semejante por aprendizaje asociativo."],
+["La bufanda y el frío", "Una corriente de aire muy frío hace tiritar a una persona. En varias ocasiones ha visto una bufanda roja justo antes de entrar en una cámara fría. Después, en un ambiente templado, la vista de la bufanda le provoca un leve estremecimiento.", "aire muy frío", "bufanda roja", "temblor por frío", "leve estremecimiento", "El frío causa el temblor inicial. La imagen de la bufanda puede desencadenar una reacción anticipada y más leve después de asociarse al frío."],
+["El silbido y el estruendo", "Un ruido muy fuerte provoca sobresalto a una persona. En un relato ficticio, ese ruido va precedido siempre de un silbido suave que antes no la asustaba. Después, el silbido solo produce sobresalto.", "ruido muy fuerte", "silbido suave", "sobresalto", "sobresalto", "El ruido intenso causa la reacción refleja. El silbido se transforma en señal condicionada porque precede al ruido en repetidas ocasiones."],
+["La bolsa de comida del gato", "Un gato saliva cuando tiene alimento en la boca. Antes de recibirlo oye siempre el crujido de una bolsa concreta. Con el tiempo, el crujido de la bolsa vacía le provoca salivación.", "alimento en la boca", "crujido de la bolsa", "salivación", "salivación", "El contacto del alimento provoca salivación sin que el gato tenga que aprender el significado de la bolsa. El crujido acaba anunciando el alimento."],
+["El olor de la consulta", "Una persona siente náuseas durante un tratamiento médico que produce ese efecto. En varias sesiones percibe previamente el olor característico de la sala. Después siente náuseas al entrar en la sala, antes de recibir el tratamiento.", "efecto nauseógeno del tratamiento", "olor de la sala", "náuseas", "náuseas", "El efecto del tratamiento provoca inicialmente las náuseas. El olor puede adquirir la capacidad de desencadenar náuseas anticipatorias. El caso describe una asociación posible, no una reacción inevitable."],
+["El helado y el logotipo", "El contacto de un helado con la boca produce una sensación de frío. Una persona ve siempre el mismo logotipo antes de probarlo. Finalmente, al ver el logotipo sin helado experimenta una sensación anticipada de frío en la boca.", "helado en la boca", "logotipo", "sensación de frío", "sensación anticipada de frío", "El helado produce frío directamente. El logotipo llega a suscitar una respuesta anticipada tras asociarse repetidamente con el contacto del helado."],
+["El ascensor", "Una persona sufre varias sacudidas bruscas en un ascensor y se sobresalta. Antes de cada sacudida oye un tono suave de aviso. Después, en un ascensor inmóvil, ese tono le provoca sobresalto.", "sacudida brusca", "tono de aviso", "sobresalto", "sobresalto", "La sacudida desencadena la respuesta inicial. El tono se convierte en señal anticipatoria de la sacudida y llega a producir sobresalto sin movimiento."],
+["La bolsa de viaje", "Un niño siente náuseas cuando un viaje por curvas le produce mareo. Antes de varios de esos viajes ve la misma bolsa de viaje. Más tarde, ver la bolsa le produce náuseas incluso estando en casa.", "mareo del viaje", "bolsa de viaje", "náuseas", "náuseas", "El mareo desencadena el malestar inicial. La bolsa, que antes no causaba náuseas, se asocia al viaje y puede desencadenarlas por sí misma."],
+["La bebida y la indisposición", "Una persona toma por primera vez una bebida con un sabor nuevo. Poco después, una infección digestiva le provoca náuseas. Días más tarde, ya recuperada, vuelve a probar la bebida y siente náuseas, aunque la bebida no causó la infección.", "malestar por la infección", "sabor de la bebida", "náuseas", "náuseas", "El malestar digestivo provoca las náuseas iniciales. El sabor puede quedar asociado a ellas aun cuando no haya causado la enfermedad. La aversión gustativa es un caso especial de condicionamiento que puede adquirirse con un solo emparejamiento."],
+["El perfume y el alivio del calor", "Una brisa fresca alivia la sensación de calor de una persona. En varias ocasiones, antes de recibir la brisa, percibe un perfume suave. Más tarde, el perfume solo le produce una sensación anticipada de alivio del calor.", "brisa fresca", "perfume suave", "alivio del calor", "alivio anticipado del calor", "La brisa refresca directamente. El perfume se asocia a esa experiencia y puede provocar una respuesta subjetiva anticipatoria."],
+["La cebolla y el sonido", "Al cortar cebolla, los vapores irritantes hacen llorar los ojos de una persona. En un ejemplo hipotético, antes de cada ocasión suena una breve melodía. Tras varias asociaciones, la melodía sola provoca un ligero lagrimeo.", "vapores irritantes de la cebolla", "melodía breve", "lagrimeo", "ligero lagrimeo", "Los vapores irritantes provocan el lagrimeo reflejo. En el caso planteado, la melodía adquiere la capacidad de suscitar una respuesta aprendida semejante y menos intensa."],
+["La señal del dentista", "El dolor de una intervención dental provoca tensión muscular a un paciente. Antes de varias intervenciones oye un pitido suave del equipo. En una visita posterior, el pitido le provoca tensión aunque todavía no sienta dolor.", "dolor dental", "pitido del equipo", "tensión muscular", "tensión muscular", "El dolor produce la reacción inicial. El pitido acaba anticipando el dolor y desencadenando tensión muscular en ausencia de este."],
+["La pantalla y el mareo", "Una persona siente náuseas al marearse en un simulador de movimiento. Antes de cada sesión aparece una pantalla con un círculo verde. Tras varias sesiones, el círculo, visto fuera del simulador, le provoca náuseas.", "mareo del simulador", "círculo verde", "náuseas", "náuseas", "El mareo es el estímulo que desencadena las náuseas inicialmente. El círculo adquiere esa función por su asociación con el mareo."],
+["El abrigo y el ladrido", "Un ladrido súbito e intenso sobresalta a una niña. Antes de varios ladridos ve a un vecino que lleva un abrigo amarillo. Más tarde se sobresalta al ver ese abrigo solo, sin que ladre ningún perro.", "ladrido súbito e intenso", "abrigo amarillo", "sobresalto", "sobresalto", "La intensidad del ladrido provoca el sobresalto sin aprendizaje previo. El abrigo se convierte en una señal asociada al ladrido."],
+["La etiqueta y el picante", "El contacto de una salsa muy picante con la boca provoca salivación. Antes de probarla, una persona ve siempre una etiqueta triangular. Después saliva al ver la etiqueta sin probar la salsa.", "salsa picante en la boca", "etiqueta triangular", "salivación", "salivación", "El picante estimula directamente la salivación. La etiqueta, inicialmente neutra, acaba provocando esa respuesta al anunciar la salsa."],
+["La música de la atracción", "Una persona siente vértigo ante los descensos bruscos de una atracción de feria. Antes de cada descenso suena la misma melodía. Después, al oír la melodía en casa, experimenta una leve sensación de vértigo.", "descenso brusco", "melodía de la atracción", "vértigo", "leve sensación de vértigo", "El movimiento brusco desencadena la reacción inicial. La melodía adquiere valor predictivo y puede suscitar una respuesta anticipada menos intensa."],
+["La puerta del taller", "El ruido metálico repentino de una máquina sobresalta a un trabajador. Antes de escuchar ese ruido suele ver abrirse una puerta naranja. Tras repetirse la asociación, se sobresalta al ver abrirse la puerta cuando la máquina está apagada.", "ruido metálico repentino", "apertura de la puerta naranja", "sobresalto", "sobresalto", "El ruido produce el sobresalto de forma directa. La apertura de la puerta, inicialmente neutra, acaba anticipando ese ruido y produce una respuesta aprendida."],
+["La señal antes de la comida", "Un perro saliva al recibir alimento. En un ejemplo hipotético, antes de cada comida aparece una figura geométrica en una pantalla. Más tarde, saliva al ver la figura sin recibir alimento.", "alimento", "figura geométrica", "salivación", "salivación", "La presentación de alimento causa salivación sin que sea preciso aprender el significado de la figura. La figura se convierte en estímulo condicionado por su asociación con el alimento."]
+];
+const CASES = rawCases.map(([title,description,ei,en,ri,rc,explanation],i)=>({id:i+1,title,description,ei,en,ri,rc,explanation}));
+const CONCEPTS = [ ['ei','EI','Estímulo incondicionado'], ['en','EN','Estímulo neutro'], ['ec','EC','Estímulo condicionado'], ['ri','RI','Respuesta incondicionada'], ['rc','RC','Respuesta condicionada'] ];
+const PHASES = [['pre','Fase 1','Antes de la asociación'],['acq','Fase 2','Adquisición'],['post','Fase 3','Después de la asociación']];
+const KEYS=PHASES.flatMap(([p])=>CONCEPTS.map(([c])=>`${p}_${c}`));
+const $=id=>document.getElementById(id);
+const blank=()=>Object.fromEntries(KEYS.map(k=>[k,'']));
+function expectedFor(c){return {...blank(),pre_ei:c.ei,pre_en:c.en,pre_ri:c.ri,acq_ei:c.ei,acq_en:c.en,acq_ri:c.ri,post_ec:c.en,post_rc:c.rc};}
+function shuffled(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function assess(answer,expected){let hits=0,extras=0,missing=0,wrong=0,total=0;const byConcept=Object.fromEntries(CONCEPTS.map(([k])=>[k,{hits:0,total:0}]));for(const key of KEYS){const e=expected[key],a=answer[key],stat=byConcept[key.split('_')[1]];if(e){total++;stat.total++;if(a===e){hits++;stat.hits++;}else if(!a){missing++;}else{wrong++;}}else if(a){extras++;}}return {hits,extras,missing,wrong,total,errors:extras+missing+wrong,points:Math.max(0,hits-extras),byConcept};}
+const state={queue:[],index:0,records:[],current:null,lastIds:[],reviewMode:false};
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function appendText(parent,label,value){const p=node('p');p.append(node('strong',label),document.createTextNode(value));parent.append(p);return p;}
+function focusTitle(id){$(id).focus({preventScroll:true});window.scrollTo(0,0);}
+function screen(id){for(const x of ['home','activity','results'])$(x).hidden=x!==id;}
+function makeTheory(target){const d=node('details');d.append(node('summary','Ayuda teórica: conceptos y fases'));const dl=node('dl',undefined,'theory');const defs=[['EI · Estímulo incondicionado','Provoca la respuesta de forma natural, sin el aprendizaje que se estudia.'],['EN · Estímulo neutro','Antes del aprendizaje, no provoca la respuesta objeto del condicionamiento.'],['EC · Estímulo condicionado','Es el antiguo EN, que adquiere la capacidad de provocar una respuesta por asociación.'],['RI · Respuesta incondicionada','Reacción provocada por el EI, sin ese aprendizaje previo.'],['RC · Respuesta condicionada','Reacción aprendida provocada por el EC. Puede diferir de la RI en intensidad o forma.']];for(const [a,b] of defs){dl.append(node('dt',a),node('dd',b));}d.append(dl,node('p','Antes: identifica el EI, la RI y el EN (que todavía no produce esa respuesta). Durante la adquisición: EN + EI → RI. Después: EC → RC, sin presentar el EI. El esquema simplifica el proceso de adquisición: a menudo se requieren varios emparejamientos, aunque algunas asociaciones pueden aprenderse en uno solo.', 'small'),node('p','Ejemplo general: el contacto de un alimento con la boca (EI) provoca salivación (RI). Si un sonido (EN) anuncia repetidamente el alimento, el sonido acaba actuando como EC y provoca salivación (RC).','small'));target.append(d);}
+function startPractice(ids=null){state.reviewMode=Array.isArray(ids);let queue;if(state.reviewMode){queue=shuffled(CASES.filter(c=>ids.includes(c.id)));}else{const n=Math.min(Number($('count').value)||5,CASES.length);const previous=new Set(state.lastIds);queue=[...shuffled(CASES.filter(c=>!previous.has(c.id))),...shuffled(CASES.filter(c=>previous.has(c.id)))].slice(0,n);state.lastIds=queue.map(c=>c.id);}if(!queue.length)return;state.queue=queue;state.index=0;state.records=[];screen('activity');loadCase();}
+function loadCase(){const c=state.queue[state.index];state.current={data:c,expected:expectedFor(c),answer:blank(),history:[],tool:null,first:null,last:null,firstAnswer:null,attempts:0,dirty:true,solutionSeen:false,hintSeen:false,solvedBeforeSolution:false,bank:shuffled([...new Set([c.ei,c.en,c.ri,c.rc])])};$('position').textContent=`${state.reviewMode?'Repaso · ':''}Ejercicio ${state.index+1} de ${state.queue.length}`;$('exercise-title').textContent=c.title;$('case').textContent=c.description;$('progress').max=state.queue.length;$('progress').value=state.index;$('hint-box').hidden=true;$('solution').hidden=true;$('hint').textContent='Ver pista';$('hint').setAttribute('aria-expanded','false');$('show-solution').textContent='Ver solución explicada';$('show-solution').setAttribute('aria-expanded','false');$('activity-theory').querySelector('details').open=false;buildGrid();buildBank();render();focusTitle('exercise-title');}
+function buildBank(){const bank=$('bank');bank.replaceChildren();for(const val of state.current.bank){const b=node('button',val,'chip');b.type='button';b.dataset.value=val;b.setAttribute('aria-pressed','false');b.draggable=true;b.addEventListener('click',()=>selectTool(state.current.tool===val?null:val));b.addEventListener('dragstart',e=>{selectTool(val);e.dataTransfer.setData('text/plain',val);e.dataTransfer.effectAllowed='copy';});bank.append(b);}const erase=node('button','Borrar');erase.id='erase';erase.type='button';erase.setAttribute('aria-pressed','false');erase.addEventListener('click',()=>selectTool(state.current.tool===''?null:''));bank.append(erase);}
+function selectTool(tool){state.current.tool=tool;renderTools();}
+function renderTools(){const s=state.current;for(const b of $('bank').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.id==='erase'?s.tool==='':s.tool===b.dataset.value));$('tool-status').textContent=s.tool===null?'Ninguna ficha seleccionada. Elige una ficha para colocarla.':s.tool===''?'Modo borrar activo. Pulsa las celdas que quieras vaciar.':`Ficha seleccionada: ${s.tool}. Pulsa una celda para colocarla.`;}
+function headerRow(table){const thead=node('thead'),tr=node('tr');const first=node('th','Fase');first.scope='col';tr.append(first);for(const [,abbr,label] of CONCEPTS){const th=node('th',abbr);th.scope='col';th.title=label;th.setAttribute('aria-label',`${abbr}: ${label}`);tr.append(th);}thead.append(tr);table.append(thead);}
+function rowLabel(title,sub){const th=node('th',title);th.scope='row';th.append(node('span',sub));return th;}
+function buildGrid(){const table=node('table',undefined,'matrix');headerRow(table);const body=node('tbody');for(const [p,title,sub] of PHASES){const tr=node('tr');tr.append(rowLabel(title,sub));for(const [c,abbr,label] of CONCEPTS){const key=`${p}_${c}`,td=node('td');td.dataset.key=key;const wrap=node('div',undefined,'cell-control'),slot=node('button','—','slot');slot.type='button';slot.id=`slot-${key}`;slot.dataset.label=`${title}, ${label}`;slot.addEventListener('click',()=>{const s=state.current;if(s.tool!==null)setAnswer(key,s.tool);else if(s.answer[key])selectTool(s.answer[key]);else $('tool-status').textContent='Selecciona primero una ficha del banco o activa el modo borrar.';});slot.addEventListener('keydown',e=>{if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();setAnswer(key,'');}});slot.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';slot.classList.add('over');});slot.addEventListener('dragleave',()=>slot.classList.remove('over'));slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('over');const val=e.dataTransfer.getData('text/plain');if(state.current.bank.includes(val))setAnswer(key,val);});const remove=node('button','Quitar','remove');remove.type='button';remove.setAttribute('aria-label',`Quitar respuesta de ${title}, ${label}`);remove.addEventListener('click',()=>{setAnswer(key,'');slot.focus();});const mark=node('span',undefined,'mark');mark.hidden=true;wrap.append(slot,remove,mark);td.append(wrap);tr.append(td);}body.append(tr);}table.append(body);$('grid').replaceChildren(table);}
+function change(mutator){const s=state.current,next={...s.answer};mutator(next);if(KEYS.every(k=>next[k]===s.answer[k]))return;s.history.push({...s.answer});s.answer=next;s.dirty=true;render();}
+function setAnswer(key,val){change(a=>{a[key]=val;});}
+function render(){const s=state.current;for(const td of $('grid').querySelectorAll('td[data-key]')){const key=td.dataset.key,value=s.answer[key],slot=td.querySelector('.slot'),remove=td.querySelector('.remove'),mark=td.querySelector('.mark');slot.textContent=value||'—';slot.classList.toggle('filled',Boolean(value));remove.hidden=!value;const checked=!s.dirty&&s.last!==null;const correct=value===s.expected[key];td.classList.toggle('ok',checked&&correct&&Boolean(s.expected[key]));td.classList.toggle('bad',checked&&!correct);mark.hidden=!(checked&&(!correct||s.expected[key]));mark.textContent=correct?'Correcta':!value?'Falta ficha':!s.expected[key]?'Debe quedar vacía':'Incorrecta';slot.setAttribute('aria-label',`${slot.dataset.label}: ${value||'sin respuesta'}${mark.hidden?'':'. '+mark.textContent}`);}renderTools();$('undo').disabled=!s.history.length;$('reset').disabled=!KEYS.some(k=>s.answer[k]);$('check').disabled=!s.dirty;$('check').textContent=s.first?'Comprobar rectificación':'Comprobar respuesta';$('learning-actions').hidden=!s.first;$('next').disabled=s.dirty;$('next').textContent=state.index===state.queue.length-1?'Ver resultados':'Siguiente ejercicio';const f=$('feedback');f.hidden=!s.first;f.replaceChildren();f.className='feedback';if(!s.first)return;if(s.dirty){f.append(node('strong','Respuesta modificada'),node('p','Vuelve a comprobar para actualizar la corrección. La nota de tu primer intento se conserva.'));return;}const r=s.last;f.classList.add(r.errors?'needs':'good');f.append(node('strong',r.errors?`${r.errors} ${r.errors===1?'error':'errores'} por revisar`:'Todos los elementos están correctamente identificados.'));f.append(node('p',`${r.hits} de ${r.total} elementos correctos · ${r.missing} sin responder · ${r.wrong} incorrectos · ${r.extras} colocaciones en celdas que deben quedar vacías.`));f.append(node('p',r.errors?'Puedes cambiar las fichas y comprobar de nuevo. Las celdas marcadas indican dónde revisar.':s.solutionSeen?'Has completado el ejercicio con la posibilidad de consultar la solución.':'Puedes pasar al siguiente ejercicio o consultar la explicación para consolidar lo aprendido.'));f.append(node('p',`Primer intento: ${format(s.first.points/s.first.total*10)} / 10. Intentos de comprobación: ${s.attempts}.`,'small'));}
+function check(){const s=state.current;if(!s.dirty)return;const r=assess(s.answer,s.expected);s.attempts++;if(!s.first){s.first=r;s.firstAnswer={...s.answer};$('progress').value=state.index+1;}s.last=r;s.dirty=false;if(!$('hint-box').hidden){$('hint-box').hidden=true;$('hint').textContent='Ver pista';$('hint').setAttribute('aria-expanded','false');}if(!r.errors&&!s.solutionSeen)s.solvedBeforeSolution=true;render();}
+function showHint(){const s=state.current;if(!s.first)return;const box=$('hint-box');box.hidden=!box.hidden;$('hint').textContent=box.hidden?'Ver pista':'Ocultar pista';$('hint').setAttribute('aria-expanded',String(!box.hidden));if(box.hidden)return;s.hintSeen=true;box.replaceChildren(node('strong','Pista para razonar'));const issues=KEYS.filter(k=>s.answer[k]!==s.expected[k]);const p=issues[0]?.split('_')[0];const hint=p==='pre'?'Empieza por la reacción que se produce sin aprendizaje. ¿Qué la desencadena inicialmente? ¿Qué señal todavía no la provoca?':p==='acq'?'Durante la adquisición se presentan asociados los dos estímulos. Identifica la respuesta que produce el estímulo que ya tenía esa capacidad.':p==='post'?'Una vez adquirida la asociación, identifica qué señal provoca la reacción sin que esté presente el estímulo original.':'Distingue entre el papel de cada estímulo antes y después del aprendizaje. La misma señal cambia de función.';box.append(node('p',hint));}
+function staticTable(values,expected=null){const wrap=node('div',undefined,'table-wrap');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Tabla de revisión');const table=node('table',undefined,'matrix');headerRow(table);const body=node('tbody');for(const [p,title,sub] of PHASES){const tr=node('tr');tr.append(rowLabel(title,sub));for(const [c] of CONCEPTS){const k=`${p}_${c}`,td=node('td',values[k]||'—');if(expected){if(values[k]!==expected[k]){td.className='bad';td.append(node('div',!values[k]?'Falta ficha':!expected[k]?'Debe quedar vacía':'Incorrecta','mark'));}else if(expected[k]){td.className='ok';td.append(node('div','Correcta','mark'));}}tr.append(td);}body.append(tr);}table.append(body);wrap.append(table);return wrap;}
+function explanation(parent,c){parent.append(node('p',c.explanation));appendText(parent,'Antes: ',`${c.ei} (EI) → ${c.ri} (RI). ${c.en} (EN) todavía no provoca la respuesta que se estudia.`);appendText(parent,'Durante: ',`${c.en} (EN) + ${c.ei} (EI) → ${c.ri} (RI).`);appendText(parent,'Después: ',`${c.en} (EC) → ${c.rc} (RC), sin presentar el EI.`);}
+function showSolution(){const s=state.current;if(!s.first)return;const box=$('solution');box.hidden=!box.hidden;$('show-solution').textContent=box.hidden?'Ver solución explicada':'Ocultar solución';$('show-solution').setAttribute('aria-expanded',String(!box.hidden));if(box.hidden)return;s.solutionSeen=true;box.replaceChildren(node('h3','Solución razonada'));explanation(box,s.data);box.append(staticTable(s.expected),node('p','Puedes volver a editar la tabla de respuestas y comprobar que has comprendido la solución. La primera nota no cambia.','small'));}
+function next(){const s=state.current;if(!s.first||s.dirty)return;state.records.push({data:s.data,expected:{...s.expected},first:s.first,last:s.last,firstAnswer:{...s.firstAnswer},lastAnswer:{...s.answer},attempts:s.attempts,solutionSeen:s.solutionSeen,hintSeen:s.hintSeen,solvedBeforeSolution:s.solvedBeforeSolution});if(state.index+1<state.queue.length){state.index++;loadCase();}else finish();}
+const format=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+function sum(records,fn){return records.reduce((a,r)=>a+fn(r),0);}
+function finish(){screen('results');const records=state.records,total=sum(records,r=>r.first.total),firstPoints=sum(records,r=>r.first.points),lastPoints=sum(records,r=>r.last.points),initialPerfect=records.filter(r=>!r.first.errors).length,lastPerfect=records.filter(r=>!r.last.errors).length,rectified=records.filter(r=>r.first.errors&&!r.last.errors).length,withoutSolution=records.filter(r=>r.first.errors&&!r.last.errors&&r.solvedBeforeSolution).length;const summary=$('summary');summary.replaceChildren();if(state.reviewMode)summary.append(node('p','Resultados de una práctica de repaso. La nota corresponde a esta nueva práctica.','muted'));const grid=node('div',undefined,'score-grid');for(const [value,label] of [[`${format(firstPoints/total*10)} / 10`,'Nota del primer intento'],[`${format(lastPoints/total*10)} / 10`,'Puntuación final tras rectificar'],[`${lastPerfect} / ${records.length}`,'Ejercicios finalmente correctos']]){const m=node('div',undefined,'metric');m.append(node('strong',value),node('span',label));grid.append(m);}summary.append(grid,node('p',`${initialPerfect} ejercicios perfectos al primer intento. ${rectified} ejercicios corregidos por completo después del primer intento (${withoutSolution} resueltos antes de consultar la solución completa).`),node('p',`Primer intento: ${sum(records,r=>r.first.hits)} de ${total} elementos correctos; ${sum(records,r=>r.first.extras)} colocaciones indebidas. Última comprobación: ${sum(records,r=>r.last.hits)} de ${total} elementos correctos; ${sum(records,r=>r.last.extras)} colocaciones indebidas.`,'small'));
+const concepts=$('concepts');concepts.replaceChildren();const stats=CONCEPTS.map(([k,abbr,label])=>{const hits=sum(records,r=>r.first.byConcept[k].hits),n=sum(records,r=>r.first.byConcept[k].total);return {k,abbr,label,hits,n,pct:n?100*hits/n:0};});for(const c of stats){const row=node('div',undefined,'concept'),p=node('progress');p.max=c.n;p.value=c.hits;p.setAttribute('aria-label',`${c.label}: ${c.hits} de ${c.n}`);row.append(node('span',`${c.abbr} · ${c.label}`),p,node('b',`${c.hits}/${c.n}`));concepts.append(row);}const diagnosis=$('diagnosis');diagnosis.replaceChildren(node('strong','Orientación para el repaso'));const weak=stats.filter(c=>c.hits<c.n).sort((a,b)=>a.pct-b.pct);if(weak.length){diagnosis.append(node('p',`Conviene revisar especialmente: ${weak.filter(c=>c.pct===weak[0].pct).map(c=>c.label.toLowerCase()).join(', ')}.`));}else diagnosis.append(node('p','Has identificado correctamente todos los elementos requeridos en la primera comprobación.'));if(sum(records,r=>r.first.extras))diagnosis.append(node('p','Revisa también qué elementos están ausentes en cada fase: no todas las celdas deben contener una ficha.'));
+const review=$('review');review.replaceChildren();records.forEach((r,i)=>{const d=node('details');const status=r.first.errors===0?'Sin errores iniciales':r.last.errors===0?'Rectificado por completo':`${r.last.errors} errores en la última comprobación`;d.append(node('summary',`${i+1}. ${r.data.title} · ${status}`),node('p',r.data.description),node('p',`Primer intento: ${r.first.hits}/${r.first.total} elementos correctos, ${r.first.extras} colocaciones indebidas. ${r.attempts} comprobaciones. Pista: ${r.hintSeen?'consultada':'no consultada'}. Solución durante el ejercicio: ${r.solutionSeen?'consultada':'no consultada'}.`,'small'),node('h3','Tu primera respuesta'),staticTable(r.firstAnswer,r.expected));if(r.attempts>1)d.append(node('h3','Tu última respuesta'),staticTable(r.lastAnswer,r.expected));d.append(node('h3','Solución'),staticTable(r.expected));explanation(d,r.data);review.append(d);});$('retry').hidden=!records.some(r=>r.first.errors||r.last.errors);focusTitle('results-title');}
+$('start').addEventListener('click',()=>startPractice());$('undo').addEventListener('click',()=>{const s=state.current;if(!s.history.length)return;s.answer=s.history.pop();s.dirty=true;render();});$('reset').addEventListener('click',()=>change(a=>Object.assign(a,blank())));$('check').addEventListener('click',check);$('hint').addEventListener('click',showHint);$('show-solution').addEventListener('click',showSolution);$('next').addEventListener('click',next);$('exit').addEventListener('click',()=>{if(window.confirm('¿Salir de la práctica? Se perderán las respuestas de esta sesión.')){screen('home');focusTitle('home-title');}});$('new').addEventListener('click',()=>{screen('home');focusTitle('home-title');});$('retry').addEventListener('click',()=>startPractice(state.records.filter(r=>r.first.errors||r.last.errors).map(r=>r.data.id)));$('print').addEventListener('click',()=>window.print());$('bank-count').textContent=CASES.length;makeTheory($('home-theory'));makeTheory($('activity-theory'));
 </script>
-
 </body>
 </html>
