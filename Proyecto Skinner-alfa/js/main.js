@@ -1,489 +1,314 @@
-// main.js
+// main.js — Caja de Skinner
+// Fase 1: contingencias ambientales sin aprendizaje.
 
-// Encapsulamos todo dentro de window.Main
 window.Main = {
-    // Variables globales
-    rewardCount: 0, // Contador de recompensas
-    punishmentCount: 0, // Contador de castigos
-    utCount: 0, // Contador de Unidades Temporales
-    nextSong: "css/macarena.mp3", // Canción configurada para la próxima activación
-    currentSpeed: 1, // Velocidad inicial (1x)
+    pressCount: 0,
+    foodSuppliedCount: 0,
+    foodCount: 0,
+    rewardCount: 0,     // Reservado para learning.js
+    punishmentCount: 0, // Reservado para learning.js
+    utCount: 0,
+    currentSpeed: 1,
+    nextSong: 'css/macarena.mp3',
 
-    // Estados de los dispositivos con modos de activación
+    // Estados y modos de activación de los dispositivos.
     deviceStates: {
-        palanca: { active: false, activationMode: "mouse" },      // D1 - Palanca, solo ratón
-        comedero: { active: false, activationMode: "both" },      // D2 - Comedero, manual y automático
-        altavoz: { active: false, activationMode: "both" },       // D3 - Altavoz, manual y automático
-        luz: { active: false, activationMode: "user" },           // D4 - Luz principal, solo manual
-        luz2: { active: false, activationMode: "user" },          // D5 - Luz secundaria, solo manual
-        rejilla: { active: false, activationMode: "both" }        // D6 - Rejilla eléctrica, manual y automático
+        palanca:  { active: false, activationMode: 'mouse' },
+        comedero: { active: false, activationMode: 'both' },
+        altavoz:  { active: false, activationMode: 'both' },
+        luz:      { active: false, activationMode: 'user' },
+        luz2:     { active: false, activationMode: 'both' },
+        rejilla:  { active: false, activationMode: 'both' }
     },
 
-    // Estados del selector de canciones
+    deviceNames: {
+        palanca: 'Palanca',
+        comedero: 'Comedero',
+        altavoz: 'Altavoz',
+        luz: 'Luz verde',
+        luz2: 'Luz roja',
+        rejilla: 'Rejilla eléctrica'
+    },
+
     songs: {
-        left: "css/macarena.mp3", // Canción para la posición izquierda
-        right: "css/sultans.mp3"  // Canción para la posición derecha
+        left: 'css/macarena.mp3',
+        right: 'css/sultans.mp3'
     },
 
-    // Estados de enfriamiento para dispositivos
-    cooldownStates: {
-        palanca: false, // Enfriamiento para la palanca
-    },
-
-    // Bitácora de eventos
-    log: [], // Array para almacenar los eventos
-
-    // Bandera para detectar si ya se ha interactuado con la palanca en la actual colisión
+    cooldownStates: { palanca: false },
     palancaTouched: false,
-
-    // Instancia del odómetro
+    log: [],
     odometer: null,
-
-    // Intervalo del reloj de UT
     utClockInterval: null,
 
-    /**
-     * Clase Odometer para implementar el contador con animación de rodillo
-     */
+    // ODÓMETRO
     Odometer: class {
         constructor(element) {
             this.element = element;
             this.value = 0;
-            this.digits = [];
-            this.init();
-        }
-
-        init() {
             this.render();
         }
 
         render() {
-            const valueStr = String(this.value).padStart(4, '0');
-            this.digits = valueStr.split('');
+            const digits = String(this.value).padStart(4, '0');
             this.element.innerHTML = '';
-            this.digits.forEach(digit => {
-                const digitElement = document.createElement('div');
-                digitElement.className = 'odometer-digit';
-                digitElement.innerHTML = `
+
+            for (const digit of digits) {
+                const node = document.createElement('div');
+                node.className = 'odometer-digit';
+                node.innerHTML = `
                     <div class="odometer-digit-inner">
-                        ${Array.from({ length: 10 }, (_, i) => `<div class="odometer-value">${i}</div>`).join('')}
+                        ${Array.from({ length: 10 }, (_, i) =>
+                            `<div class="odometer-value">${i}</div>`
+                        ).join('')}
                     </div>
                 `;
-                this.element.appendChild(digitElement);
-            });
+                this.element.appendChild(node);
+            }
             this.updateUI();
         }
 
-        update(newValue) {
-            this.value = newValue;
-            this.updateUI();
+        update(value) {
+            this.value = value;
+            if (String(value).padStart(4, '0').length !==
+                this.element.children.length) {
+                this.render();
+            } else {
+                this.updateUI();
+            }
         }
 
         updateUI() {
-            const valueStr = String(this.value).padStart(4, '0');
-            this.digits.forEach((digit, index) => {
-                const currentDigitElement = this.element.children[index];
-                const inner = currentDigitElement.querySelector('.odometer-digit-inner');
-                const targetValue = parseInt(valueStr[index], 10);
-                inner.style.transform = `translateY(-${targetValue * 10}%)`;
+            const digits = String(this.value).padStart(4, '0');
+            Array.from(this.element.children).forEach((node, i) => {
+                node.querySelector('.odometer-digit-inner').style.transform =
+                    `translateY(-${Number(digits[i]) * 10}%)`;
             });
         }
     },
 
-    /**
-     * Función de inicialización.
-     * Se ejecuta cuando el DOM está completamente cargado.
-     */
+    // INICIALIZACIÓN GENERAL
     initialize() {
-        console.log("Inicializando Caja de Skinner...");
+        console.log('Inicializando Caja de Skinner...');
         this.setupDevices();
-        this.setupSongSlider(); // Configura el deslizador de canciones
-        this.setupSpeedControls(); // Configura los controles de velocidad
-        this.updateInstructions("Comienza el condicionamiento.");
-        this.initializeOdometer(); // Inicializa el odómetro
-        this.startUTClock(); // Iniciar el reloj de Unidades Temporales
-        this.setupDownloadButton(); // Configurar el botón de descarga
-        // La función setInitialMouseDirection() se llama desde movement.js al cargar
+        this.setupSongSlider();
+        this.setupSpeedControls();
+        this.initializeOdometer();
+        this.updateCounters();
+        this.startUTClock();
+        this.setupDownloadButton();
+        this.updateInstructions('Comienza la exploración espontánea.');
     },
 
-    /**
-     * Inicializa el odómetro para mostrar las unidades temporales.
-     */
     initializeOdometer() {
-        const odometerElement = document.getElementById('contador');
-        if (odometerElement) {
-            this.odometer = new this.Odometer(odometerElement);
+        const element = document.getElementById('contador');
+        if (element) {
+            this.odometer = new this.Odometer(element);
             this.odometer.update(this.utCount);
-        } else {
-            console.error("No se encontró el elemento con ID 'contador' para el odómetro.");
         }
     },
 
-    /**
-     * Configura el deslizador de canciones.
-     */
+    // SELECTOR MUSICAL
     setupSongSlider() {
-        const songSlider = document.getElementById("songSlider");
+        const slider = document.getElementById('songSlider');
+        if (!slider) return;
 
-        if (!songSlider) {
-            console.error("No se encontró el deslizador de canciones.");
-            return;
-        }
+        const initial = slider.getAttribute('data-position') === 'right'
+            ? 'right' : 'left';
+        slider.setAttribute('data-position', initial);
+        this.nextSong = this.songs[initial];
 
-        // Establecer posición inicial si no está definida
-        if (!songSlider.getAttribute("data-position")) {
-            songSlider.setAttribute("data-position", "left");
-        }
-
-        // Escucha clics en el deslizador
-        songSlider.addEventListener("click", () => {
-            // Alternar entre posiciones izquierda y derecha
-            const currentPosition = songSlider.getAttribute("data-position");
-            const newPosition = currentPosition === "left" ? "right" : "left";
-
-            // Actualizar la posición del deslizador
-            songSlider.setAttribute("data-position", newPosition);
-
-            // Actualizar la canción configurada para la próxima activación
-            this.nextSong = this.songs[newPosition];
-
-            console.log(`Posición del deslizador cambiada a: ${newPosition}. Próxima canción configurada: ${this.nextSong}`);
+        slider.addEventListener('click', () => {
+            const position = slider.getAttribute('data-position') === 'left'
+                ? 'right' : 'left';
+            slider.setAttribute('data-position', position);
+            this.nextSong = this.songs[position];
         });
     },
 
-    /**
-     * Configura los controles de velocidad.
-     */
+    // CONTROLES DE VELOCIDAD
     setupSpeedControls() {
-        const speedButtons = document.querySelectorAll('.speed-button');
-
-        speedButtons.forEach(button => {
+        const buttons = document.querySelectorAll('.speed-button');
+        buttons.forEach(button => {
             button.addEventListener('click', () => {
-                const speed = parseInt(button.getAttribute('data-speed'), 10);
-                this.changeSpeed(speed);
-
-                // Actualiza el estado visual de los botones
-                speedButtons.forEach(btn => btn.classList.remove('active'));
+                this.changeSpeed(Number(button.dataset.speed));
+                buttons.forEach(btn => btn.classList.remove('active'));
                 button.classList.add('active');
             });
         });
     },
 
-    /**
-     * Cambia la velocidad del temporizador y del movimiento del ratón.
-     * @param {number} speed - Nueva velocidad (1 = normal, 2 = doble, 4 = cuádruple).
-     */
     changeSpeed(speed) {
+        if (!Number.isFinite(speed) || speed <= 0 ||
+            speed === this.currentSpeed) return;
+
         this.currentSpeed = speed;
-
-        // Notifica a Movement.js sobre el cambio de velocidad
-        if (window.Movement) {
-            window.Movement.updateMoveSpeed();
-        }
-
-        // Reinicia el temporizador de UT con la nueva velocidad
-        clearInterval(this.utClockInterval);
+        window.Movement?.updateMoveSpeed();
         this.startUTClock();
-
-        console.log(`Velocidad cambiada a ${speed}x`);
-
-        // Registrar el evento de cambio de velocidad
-        this.logEvent("Cambio de Velocidad", `Velocidad ajustada a ${speed}x`);
+        this.logEvent('Cambio de Velocidad', `${speed}x`);
     },
 
-    /**
-     * Inicia el reloj de Unidades Temporales (UT).
-     */
+    // RELOJ EXPERIMENTAL
     startUTClock() {
-        const baseInterval = 5000; // Intervalo base de 5 segundos
-        const adjustedInterval = baseInterval / this.currentSpeed; // Ajustar según la velocidad
-
+        clearInterval(this.utClockInterval);
         this.utClockInterval = setInterval(() => {
-            this.utCount++; // Incrementar el contador de UT
-            if (this.odometer) {
-                this.odometer.update(this.utCount); // Actualizar el odómetro
-            } else {
-                console.error("El odómetro no está inicializado.");
-            }
-        }, adjustedInterval);
+            this.utCount++;
+            this.odometer?.update(this.utCount);
+            this.updateCounters();
+        }, 5000 / this.currentSpeed);
     },
 
-    /**
-     * Establece la dirección inicial del ratón basada en la variable 'direction'.
-     */
+    // DIRECCIÓN DEL RATÓN
     setInitialMouseDirection() {
-        const mouse = document.getElementById("mouse");
-        if (mouse) {
-            mouse.classList.remove("looking-left", "looking-right");
-            if (window.Movement.direction === 1) {
-                mouse.classList.add("looking-right"); // Mirando a la derecha
-            } else {
-                mouse.classList.add("looking-left"); // Mirando a la izquierda
-            }
-        }
+        const mouse = document.getElementById('mouse');
+        if (!mouse) return;
+        mouse.classList.remove('looking-left', 'looking-right');
+        mouse.classList.add(window.Movement?.direction === -1
+            ? 'looking-left' : 'looking-right');
     },
 
-    /**
-     * Configura los dispositivos interactivos.
-     */
+    // CONFIGURACIÓN DE DISPOSITIVOS
     setupDevices() {
-        const devices = ["palanca", "comedero", "altavoz", "luz", "luz2", "rejilla"];
-        const audioElement = document.getElementById("altavozSound");
-
-        // Registrar el evento 'ended' para reiniciar el audio si el altavoz sigue activo
-        if (audioElement) {
-            audioElement.addEventListener("ended", () => {
-                if (this.deviceStates.altavoz.active) {
-                    audioElement.currentTime = 0; // Reiniciar el audio
-                    audioElement.play();         // Reproducir nuevamente
-                }
-            });
-        }
-
-        // Vincula eventos a todos los dispositivos
-        devices.forEach((deviceId) => {
-            const deviceElement = document.getElementById(deviceId);
-            if (deviceElement) {
-                deviceElement.addEventListener("click", () => this.handleDeviceInteraction(deviceId));
-            }
+        Object.keys(this.deviceStates).forEach(id => {
+            document.getElementById(id)?.addEventListener('click',
+                () => this.handleDeviceInteraction(id));
         });
+        const audio = document.getElementById('altavozSound');
+        if (audio) audio.loop = true;
     },
 
-    /**
-     * Maneja las interacciones con los dispositivos.
-     * @param {string} deviceId - ID del dispositivo que se ha activado.
-     */
-    handleDeviceInteraction(deviceId) {
-        const device = this.deviceStates[deviceId];
-        if (!device) return;
-
-        // Verificar si el dispositivo puede activarse por el usuario
-        if (device.activationMode === "mouse") {
-            console.warn(`El dispositivo ${deviceId} no puede ser activado manualmente.`);
-            return;
-        }
-
-        // Alternar el estado del dispositivo
-        const isActivating = !device.active;
-
-        // Desactivar otros dispositivos manuales si se está activando este
-        if (isActivating && (device.activationMode === "user" || device.activationMode === "both")) {
-            this.deactivateOtherManualDevices(deviceId);
-        }
-
-        device.active = isActivating;
-        this.updateDeviceState(deviceId);
-
-        // Reproducir o detener sonido si es el altavoz
-        if (deviceId === "altavoz") {
-            const altavozSound = document.getElementById("altavozSound");
-            if (altavozSound) {
-                if (device.active) {
-                    altavozSound.src = this.nextSong; // Establecer la canción configurada
-                    altavozSound.currentTime = 0;    // Reiniciar desde el inicio
-                    altavozSound.play();             // Reproducir el sonido
-
-                    // Obtener el nombre de la canción desde la ruta
-                    const songName = this.nextSong.split('/').pop().replace('.mp3', '');
-
-                    // Registrar el evento con la información de la canción
-                    this.logEvent("Activación manual", deviceId, `Canción: ${songName}`);
-                } else {
-                    altavozSound.pause();
-                    altavozSound.currentTime = 0;    // Detén y reinicia el sonido
-
-                    // Registrar el evento sin información adicional
-                    this.logEvent("Desactivación manual", deviceId);
-                }
-            }
-        } else {
-            // Registrar el evento sin información adicional para otros dispositivos
-            const action = device.active ? "Activación manual" : "Desactivación manual";
-            this.logEvent(action, deviceId);
-        }
-
-        // Mensajes específicos según el dispositivo
-        const deviceNames = {
-            palanca: "Palanca",
-            comedero: "Comedero",
-            altavoz: "Altavoz",
-            luz: "Luz principal",
-            luz2: "Luz secundaria",
-            rejilla: "Rejilla eléctrica"
-        };
-        this.updateInstructions(`${deviceNames[deviceId]} se ha ${device.active ? "activado" : "desactivado"}.`);
-
-        this.updateCounters(); // Actualizar contadores
+    handleDeviceInteraction(id) {
+        const device = this.deviceStates[id];
+        if (!device || !['user', 'both'].includes(device.activationMode)) return;
+        this.setDevice(id, !device.active, 'manual');
     },
 
-    /**
-     * Desactiva todos los dispositivos manuales excepto el especificado.
-     * @param {string} exceptionId - ID del dispositivo que no debe desactivarse.
-     */
+    automateDevice(id, activate) {
+        const device = this.deviceStates[id];
+        if (!device || !['both', 'automatic'].includes(device.activationMode)) return;
+        this.setDevice(id, Boolean(activate), 'automática');
+    },
+
+    // COMPATIBILIDAD ENTRE DISPOSITIVOS
     deactivateOtherManualDevices(exceptionId) {
-        Object.keys(this.deviceStates).forEach((deviceId) => {
-            const device = this.deviceStates[deviceId];
-            if ((device.activationMode === "user" || device.activationMode === "both") && deviceId !== exceptionId) {
-                if (device.active) {
-                    // Desactiva el dispositivo
-                    device.active = false;
-                    this.updateDeviceState(deviceId);
+        Object.entries(this.deviceStates).forEach(([id, device]) => {
+            // La rejilla no se apaga por activar otro dispositivo.
+            // Solo se apaga mediante C03 o intervención directa.
+            if (id === 'rejilla') return;
 
-                    // Lógica adicional para dispositivos específicos
-                    if (deviceId === "altavoz") {
-                        const altavozSound = document.getElementById("altavozSound");
-                        if (altavozSound) {
-                            altavozSound.pause();
-                            altavozSound.currentTime = 0; // Reinicia el sonido
-                        }
-                    }
+            // Luz verde y comedero pueden coexistir (C01).
+            if ((exceptionId === 'comedero' && id === 'luz') ||
+                (exceptionId === 'luz' && id === 'comedero')) return;
 
-                    // Registrar el evento
-                    this.logEvent("Desactivación manual automática", deviceId);
-                }
+            // Se conserva la exclusividad restante.
+            if (id !== exceptionId && device.active &&
+                ['user', 'both'].includes(device.activationMode)) {
+                this.setDevice(id, false, 'manual automática');
             }
         });
     },
 
-    /**
-     * Maneja la activación o desactivación de la Palanca (D1) por parte del ratón.
-     * @param {boolean} activate - Estado deseado (true para activar, false para desactivar).
-     */
-    handlePalancaActivation(activate) {
-        const deviceId = "palanca";
-        const device = this.deviceStates[deviceId];
-        if (!device || device.activationMode !== "mouse") return;
+    // GESTIÓN GENERAL DE LOS DISPOSITIVOS
+    setDevice(id, activate, origin) {
+        const device = this.deviceStates[id];
+        if (!device || id === 'palanca' || device.active === activate) return;
 
-        // Alternar el estado de la palanca
+        if (activate) this.deactivateOtherManualDevices(id);
         device.active = activate;
-        this.updateDeviceState(deviceId);
+        this.updateDeviceState(id);
 
-        // Registrar el evento
-        const action = activate ? "Activación por ratón" : "Desactivación por ratón";
-        this.logEvent(action, deviceId);
+        if (id === 'comedero' && activate) this.foodSuppliedCount++;
 
-        // Actualizar las instrucciones
-        this.updateInstructions(`La Palanca ha sido ${activate ? "activada" : "desactivada"} por el ratón.`);
+        let info = null;
+        if (id === 'altavoz') {
+            this.updateAudio(activate);
+            if (activate) {
+                info = `Canción: ${this.nextSong.split('/').pop().replace('.mp3', '')}`;
+            }
+        }
 
-        // Actualizar contadores si es necesario
+        const action = activate ? 'Activación' : 'Desactivación';
+        this.logEvent(`${action} ${origin}`, id, info);
+        this.updateInstructions(`${this.deviceNames[id]}: ${
+            activate ? 'activado' : 'desactivado'}.`);
+        this.updateCounters();
+    },
+
+    // GESTIÓN DEL SONIDO
+    updateAudio(active) {
+        const audio = document.getElementById('altavozSound');
+        if (!audio) return;
+        if (active) {
+            audio.src = this.nextSong;
+            audio.currentTime = 0;
+            audio.play()?.catch(error => {
+                console.warn('Audio no reproducido:', error);
+            });
+        } else {
+            audio.pause();
+            audio.currentTime = 0;
+        }
+    },
+
+    // ACCIONAMIENTO DE LA PALANCA
+    handlePalancaActivation(activate) {
+        const device = this.deviceStates.palanca;
+        activate = Boolean(activate);
+        if (device.active === activate) return;
+
+        device.active = activate;
+        this.updateDeviceState('palanca');
+
         if (activate) {
-            this.rewardCount++;
+            this.pressCount++;
+            this.logEvent('Pulsación de palanca', 'palanca');
+            this.updateInstructions('El ratón ha pulsado la palanca.');
+
+            // C01: luz verde -> alimento.
+            // C02: luz roja -> apagar luz roja y activar rejilla.
+            // C03: rejilla activa -> escape (prioridad máxima).
+            // Solo se evalúa una vez por pulsación.
+            window.Contingencies?.evaluate('palanca', 'press');
+        } else {
+            // El retorno no cuenta como respuesta ni activa reglas.
+            this.logEvent('Retorno de palanca', 'palanca');
         }
         this.updateCounters();
     },
 
-    /**
-     * Activa o desactiva un dispositivo automáticamente.
-     * @param {string} deviceId - ID del dispositivo.
-     * @param {boolean} activate - Estado deseado (true para activar, false para desactivar).
-     */
-    automateDevice(deviceId, activate) {
-        const device = this.deviceStates[deviceId];
-        if (!device) return;
-
-        // Verificar si el dispositivo admite activación automática
-        if (device.activationMode !== "both" && device.activationMode !== "automatic") {
-            console.warn(`El dispositivo ${deviceId} no puede ser activado automáticamente.`);
-            return;
-        }
-
-        // Desactivar otros dispositivos manuales si se está activando este
-        if (activate) {
-            this.deactivateOtherManualDevices(deviceId);
-        }
-
-        // Activar/desactivar el dispositivo
-        device.active = activate;
-        this.updateDeviceState(deviceId);
-
-        // Reproducir o detener sonido si es el altavoz
-        if (deviceId === "altavoz") {
-            const altavozSound = document.getElementById("altavozSound");
-            if (altavozSound) {
-                if (device.active) {
-                    altavozSound.src = this.nextSong; // Establecer la canción configurada
-                    altavozSound.currentTime = 0;    // Reiniciar desde el inicio
-                    altavozSound.play();             // Reproducir el sonido
-
-                    // Obtener el nombre de la canción desde la ruta
-                    const songName = this.nextSong.split('/').pop().replace('.mp3', '');
-
-                    // Registrar el evento con la información de la canción
-                    this.logEvent("Activación automática", deviceId, `Canción: ${songName}`);
-                } else {
-                    altavozSound.pause();
-                    altavozSound.currentTime = 0;    // Detén y reinicia el sonido
-
-                    // Registrar el evento sin información adicional
-                    this.logEvent("Desactivación automática", deviceId);
-                }
-            }
-        } else {
-            // Registrar el evento sin información adicional para otros dispositivos
-            const action = activate ? "Activación automática" : "Desactivación automática";
-            this.logEvent(action, deviceId);
-        }
-
-        // Actualizar instrucciones
-        const deviceNames = {
-            palanca: "Palanca",
-            comedero: "Comedero",
-            altavoz: "Altavoz",
-            luz: "Luz principal",
-            luz2: "Luz secundaria",
-            rejilla: "Rejilla eléctrica"
-        };
-        this.updateInstructions(`${deviceNames[deviceId]} se ha ${activate ? "activado automáticamente" : "desactivado automáticamente"}.`);
+    // REGISTRO DEL ALIMENTO CONSUMIDO
+    registerFoodConsumed() {
+        if (this.foodCount >= this.foodSuppliedCount) return;
+        this.foodCount++;
+        this.logEvent('Ración consumida', 'comedero');
+        this.updateCounters();
     },
 
-    /**
-     * Actualiza visualmente el estado de un dispositivo.
-     * @param {string} deviceId - ID del dispositivo a actualizar.
-     */
-    updateDeviceState(deviceId) {
-        const deviceElement = document.getElementById(deviceId);
-        if (deviceElement) {
-            if (this.deviceStates[deviceId].active) {
-                deviceElement.classList.add("active"); // Clase para estado activo
-            } else {
-                deviceElement.classList.remove("active"); // Remover clase si está desactivado
-            }
+    // ACTUALIZACIÓN VISUAL
+    updateDeviceState(id) {
+        const element = document.getElementById(id);
+        if (element && this.deviceStates[id]) {
+            element.classList.toggle('active', this.deviceStates[id].active);
         }
     },
 
-    /**
-     * Actualiza las instrucciones en el cuadro de información.
-     * @param {string} message - Mensaje a mostrar.
-     */
     updateInstructions(message) {
-        const instructionsElement = document.getElementById("instructions");
-        if (instructionsElement) {
-            instructionsElement.textContent = message;
-        } else {
-            console.error("El elemento con ID 'instructions' no existe en el HTML.");
-        }
+        const element = document.getElementById('instructions');
+        if (element) element.textContent = message;
     },
 
-    /**
-     * Actualiza los contadores de recompensas y castigos en la interfaz.
-     */
     updateCounters() {
-        const countersElement = document.getElementById("counters");
-        if (countersElement) {
-            countersElement.innerHTML = `
-                Recompensas: ${this.rewardCount} <br>
-                Castigos: ${this.punishmentCount} <br>
-                Unidades Temporales: ${this.utCount}
-            `;
-        }
+        const element = document.getElementById('counters');
+        if (!element) return;
+        element.innerHTML = `
+            Pulsaciones de palanca: ${this.pressCount}<br>
+            Raciones suministradas: ${this.foodSuppliedCount}<br>
+            Raciones consumidas: ${this.foodCount}<br>
+            Unidades temporales: ${this.utCount}
+        `;
     },
 
-    /**
-     * Registra un evento en la bitácora.
-     * @param {string} eventType - Tipo de evento (e.g., Activación, Desactivación, Detención para Comer).
-     * @param {string|object} details - Detalles del evento.
-     * @param {string} [additionalInfo] - Información adicional opcional (e.g., nombre de la canción).
-     */
+    // BITÁCORA EXPERIMENTAL
     logEvent(eventType, details, additionalInfo = null) {
         const event = {
             tipo: eventType,
@@ -491,72 +316,56 @@ window.Main = {
             UT: this.utCount,
             timestamp: new Date().toISOString()
         };
-
-        if (additionalInfo) {
-            event.infoAdicional = additionalInfo;
-        }
-
+        if (additionalInfo) event.infoAdicional = additionalInfo;
         this.log.push(event);
-        console.log("Evento registrado:", event);
     },
 
-    /**
-     * Configura el botón de descarga de la bitácora.
-     */
     setupDownloadButton() {
-        const downloadButton = document.getElementById("downloadLogButton");
-        if (downloadButton) {
-            downloadButton.addEventListener("click", () => {
-                const fileName = prompt("Introduce el nombre para el archivo JSON:", "bitacora_condicionamiento");
-                if (fileName) {
-                    this.downloadJSON(this.log, `${fileName}.json`);
-                }
-            });
-        } else {
-            console.error("No se encontró el botón con ID 'downloadLogButton'");
-        }
+        document.getElementById('downloadLogButton')?.addEventListener('click', () => {
+            const name = prompt('Introduce el nombre del archivo JSON:',
+                'bitacora_condicionamiento');
+            if (name?.trim()) {
+                this.downloadJSON(this.log,
+                    name.trim().replace(/\.json$/i, '') + '.json');
+            }
+        });
     },
 
-    /**
-     * Descarga un objeto JSON como archivo.
-     * @param {object} data - Datos a descargar.
-     * @param {string} filename - Nombre del archivo.
-     */
     downloadJSON(data, filename) {
-        const jsonStr = JSON.stringify(data, null, 2);
-        const blob = new Blob([jsonStr], { type: "application/json" });
+        const blob = new Blob([JSON.stringify(data, null, 2)],
+            { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-
-        const a = document.createElement("a");
+        const a = document.createElement('a');
         a.href = url;
-        a.download = filename || "bitacora.json";
+        a.download = filename || 'bitacora.json';
         document.body.appendChild(a);
         a.click();
-
-        // Limpia el DOM y revoca el objeto URL
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 };
 
-// Hacemos accesibles las funciones necesarias desde movement.js
-window.updateDeviceState = window.Main.updateDeviceState.bind(window.Main);
-window.updateInstructions = window.Main.updateInstructions.bind(window.Main);
-window.logEvent = window.Main.logEvent.bind(window.Main);
-window.updateCounters = window.Main.updateCounters.bind(window.Main);
-window.setInitialMouseDirection = window.Main.setInitialMouseDirection.bind(window.Main);
-window.automateDevice = window.Main.automateDevice.bind(window.Main);
-window.handlePalancaActivation = window.Main.handlePalancaActivation.bind(window.Main);
+// FUNCIONES GLOBALES DE COMPATIBILIDAD
+for (const name of [
+    'updateDeviceState', 'updateInstructions', 'logEvent',
+    'updateCounters', 'setInitialMouseDirection', 'automateDevice',
+    'handlePalancaActivation', 'registerFoodConsumed'
+]) {
+    window[name] = window.Main[name].bind(window.Main);
+}
 
-// Hacemos accesibles las variables necesarias desde movement.js
-window.deviceStates = window.Main.deviceStates;
-window.cooldownStates = window.Main.cooldownStates;
-window.palancaTouched = window.Main.palancaTouched;
-window.rewardCount = window.Main.rewardCount;
-window.punishmentCount = window.Main.punishmentCount;
-window.utCount = window.Main.utCount;
-window.log = window.Main.log;
-window.currentSpeed = window.Main.currentSpeed;
+// VARIABLES GLOBALES SINCRONIZADAS
+for (const name of [
+    'deviceStates', 'cooldownStates', 'palancaTouched',
+    'pressCount', 'foodSuppliedCount', 'foodCount',
+    'rewardCount', 'punishmentCount', 'utCount', 'log', 'currentSpeed'
+]) {
+    Object.defineProperty(window, name, {
+        configurable: true,
+        get: () => window.Main[name],
+        set: value => { window.Main[name] = value; }
+    });
+}
 
-// Inicializa el script cuando el DOM esté completamente cargado
-document.addEventListener("DOMContentLoaded", () => window.Main.initialize());
+// INICIALIZACIÓN AL CARGAR LA PÁGINA
+document.addEventListener('DOMContentLoaded', () => window.Main.initialize());
