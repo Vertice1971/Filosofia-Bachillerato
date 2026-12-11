@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freud y la Personalidad</title>
+<style>
+*{box-sizing:border-box} body{font-family:Arial,sans-serif;text-align:center;margin:0;padding:16px;background:#f9f9f9;color:#202020} .container{max-width:1000px;margin:12px auto;padding:24px;background:#fff;box-shadow:0 2px 12px #00000018;border-radius:8px} h1{margin:0 0 16px;font-size:clamp(23px,4vw,32px)} .instructions{line-height:1.5;color:#444;margin:12px 0} .progress{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:#444} progress{width:100%;height:12px;accent-color:#28733e;margin:8px 0} table{width:100%;border-collapse:collapse;table-layout:fixed;margin:16px 0} th,td{border:1px solid #999;padding:8px;text-align:center;vertical-align:middle;overflow-wrap:anywhere} th{background:#f2f2f2;font-size:1.15em} td{height:110px;background:#fafafa} button{font:inherit;cursor:pointer;border-radius:5px;line-height:1.35} button:focus-visible{outline:3px solid #165db4;outline-offset:3px} .dropzone{width:100%;min-height:90px;padding:8px;background:transparent;border:1px dashed #aaa;color:#555;font-size:14px;overflow-wrap:anywhere} .dropzone.ocupado{background:#e8f4eb;color:#174e2b;border:1px solid #78ab86;cursor:default;font-size:16px;font-weight:500;opacity:1} #fichas{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:16px 0} .ficha{padding:10px 15px;border:1px solid #a47700;background:#ffc107;color:#171717;max-width:100%;overflow-wrap:anywhere} .ficha.selected{background:#28733e;color:white;border-color:#205b31} #mensaje{min-height:3em;display:flex;align-items:center;justify-content:center;padding:8px;color:#444;line-height:1.4} #mensaje.error{color:#a32020} #mensaje.ok{color:#23663a} .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:8px} .action{padding:11px 22px;background:#262626;color:white;border:1px solid #262626} .action:disabled{background:#ededed;color:#777;border-color:#ccc;cursor:not-allowed} .secondary{background:white;color:#333;border:1px solid #aaa} [hidden]{display:none!important} #final{padding:24px 0} @media(max-width:600px){body{padding:8px}.container{padding:12px;margin:4px auto}th,td{padding:4px}th{font-size:15px}td{height:110px}.dropzone{font-size:12px;min-height:100px;padding:5px}.dropzone.ocupado{font-size:13px}.ficha{font-size:14px;padding:9px 12px}#fichas{gap:7px}.progress{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="container">
+<h1>Freud y la Personalidad</h1>
+<section id="actividad" aria-label="Actividad de clasificación">
+<p class="instructions">Selecciona una ficha y pulsa la casilla correspondiente. Las fichas de cada situación deben quedar en la misma fila.</p>
+<div class="progress"><span id="pantalla"></span><span id="contador"></span></div>
+<progress id="progreso" max="15" value="0" aria-label="Progreso total"></progress>
+<table aria-label="Clasificación de las fichas"><thead><tr><th scope="col">Id</th><th scope="col">Superego</th><th scope="col">Ego</th></tr></thead><tbody id="tabla-casos"></tbody></table>
+<div id="fichas" aria-label="Fichas disponibles"></div>
+<div id="mensaje" role="status" aria-live="polite"></div>
+<div class="actions"><button type="button" class="action secondary" id="reiniciar">Reiniciar pantalla</button><button type="button" class="action" id="siguiente" disabled>Siguiente</button></div>
+</section>
+<section id="final" hidden><h2 tabindex="-1" id="titulo-final">¡Has completado todos los casos!</h2><p>Has colocado correctamente las 15 fichas de las cinco situaciones.</p><button type="button" class="action" id="repetir">Volver a empezar</button></section>
+</main>
+<script>
+'use strict';
+const casos = [
+ [
+ { text: "Quieres matar al profesor de Filosofía", target: "id_case1" },
+ { text: "El Código Penal te condenaría a la cárcel", target: "superego_case1" },
+ { text: "Optas por hacerle una caricatura", target: "ego_case1" }
+ ],
+ [
+ { text: "No tienes ganas de ir a trabajar", target: "id_case2" },
+ { text: "Todo el mundo tiene un iPhone que vale 1500 euros", target: "superego_case2" },
+ { text: "Trabajas lo justo para comprar una imitación", target: "ego_case2" },
+ { text: "Solo piensas en comer Donuts", target: "id_case3" },
+ { text: "En el Instagram se espera que estés en forma", target: "superego_case3" },
+ { text: "Comes seis Donuts y luego los vomitas", target: "ego_case3" }
+ ],
+ [
+ { text: "Quiero seguir en el sofá", target: "id_case4" },
+ { text: "Todo el mundo está colgando sus aventuras", target: "superego_case4" },
+ { text: "Me apunto a algo por subir la historia", target: "ego_case4" },
+ { text: "Quiero seducir a alguien", target: "id_case5" },
+ { text: "Esa persona no está interesada y “no es no”", target: "superego_case5" },
+ { text: "Le dedicas una canción", target: "ego_case5" }
+ ]
+];
+const $ = id => document.getElementById(id);
+const columnas = ['id','superego','ego'];
+const nombres = ['Id','Superego','Ego'];
+let casoActual = 0, fichaSeleccionada = null, colocadas = 0;
+let filaPorCaso = new Map(), casoPorFila = new Map();
+function mezclar(array){const copia=[...array];for(let i=copia.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copia[i],copia[j]]=[copia[j],copia[i]];}return copia;}
+function aviso(texto,tipo=''){ $('mensaje').textContent=texto; $('mensaje').className=tipo; }
+function actualizar(){const total=casos[casoActual].length; $('pantalla').textContent=`Pantalla ${casoActual+1} de ${casos.length}`; $('contador').textContent=`Fichas colocadas: ${colocadas} de ${total}`; $('progreso').value=casos.slice(0,casoActual).reduce((s,c)=>s+c.length,0)+colocadas; $('siguiente').disabled=colocadas!==total; $('siguiente').textContent=casoActual===casos.length-1?'Finalizar':'Siguiente';}
+function mostrarCaso(){
+ fichaSeleccionada=null; colocadas=0; filaPorCaso.clear(); casoPorFila.clear(); $('tabla-casos').replaceChildren(); $('fichas').replaceChildren();
+ const caso=casos[casoActual];
+ for(let fila=0;fila<caso.length/3;fila++){
+  const tr=document.createElement('tr');
+  columnas.forEach((col,i)=>{const td=document.createElement('td');const b=document.createElement('button');b.type='button';b.className='dropzone';b.dataset.col=col;b.dataset.fila=String(fila);b.textContent='Colocar ficha';b.setAttribute('aria-label',`${nombres[i]}, fila ${fila+1}, casilla vacía`);b.addEventListener('click',()=>colocar(b));td.append(b);tr.append(td);});
+  $('tabla-casos').append(tr);
+ }
+ mezclar(caso).forEach(ficha=>{const b=document.createElement('button');b.type='button';b.className='ficha';b.textContent=ficha.text;b.dataset.target=ficha.target;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>seleccionar(b));$('fichas').append(b);});
+ aviso('Selecciona una ficha para comenzar.');actualizar();
+}
+function seleccionar(b){
+ const anterior=fichaSeleccionada;
+ if(anterior){anterior.classList.remove('selected');anterior.setAttribute('aria-pressed','false');}
+ fichaSeleccionada=anterior===b?null:b;
+ if(fichaSeleccionada){b.classList.add('selected');b.setAttribute('aria-pressed','true');aviso('Selecciona la casilla correspondiente.');}else aviso('Selecciona una ficha.');
+}
+function validar(columnaFicha, casoFicha, columnaCelda, filaCelda, ocupada){
+ if(ocupada)return 'Esta casilla ya está ocupada.';
+ if(columnaFicha!==columnaCelda)return 'La ficha no corresponde a esta columna. Inténtalo de nuevo.';
+ if(filaPorCaso.has(casoFicha)&&filaPorCaso.get(casoFicha)!==filaCelda)return 'Esta ficha pertenece a una situación que ya has iniciado en otra fila.';
+ if(casoPorFila.has(filaCelda)&&casoPorFila.get(filaCelda)!==casoFicha)return 'Esta fila corresponde a otra situación. Elige otra fila.';
+ return '';
+}
+function colocar(celda){
+ if(!fichaSeleccionada){aviso('Primero debes seleccionar una ficha.','error');return;}
+ const [col,caso]=fichaSeleccionada.dataset.target.split('_');const fila=celda.dataset.fila;
+ const error=validar(col,caso,celda.dataset.col,fila,celda.classList.contains('ocupado'));
+ if(error){aviso(error,'error');return;}
+ filaPorCaso.set(caso,fila);casoPorFila.set(fila,caso);
+ celda.textContent=fichaSeleccionada.textContent;celda.classList.add('ocupado');celda.setAttribute('aria-label',`${nombres[columnas.indexOf(col)]}, fila ${Number(fila)+1}: ${celda.textContent}`);celda.setAttribute('aria-disabled','true');
+ fichaSeleccionada.remove();fichaSeleccionada=null;colocadas++;actualizar();
+ const completa=colocadas===casos[casoActual].length;
+ aviso(completa?'Todas las fichas están colocadas correctamente. Puedes continuar.':'Ficha correcta.','ok');
+ if(completa)$('siguiente').focus();else $('fichas').querySelector('button')?.focus();
+}
+$('siguiente').addEventListener('click',()=>{
+ if(colocadas!==casos[casoActual].length)return;
+ if(casoActual+1===casos.length){$('actividad').hidden=true;$('final').hidden=false;$('titulo-final').focus();return;}
+ casoActual++;mostrarCaso();$('fichas').querySelector('button')?.focus();
+});
+$('reiniciar').addEventListener('click',()=>{mostrarCaso();$('fichas').querySelector('button')?.focus();});
+$('repetir').addEventListener('click',()=>{casoActual=0;$('final').hidden=true;$('actividad').hidden=false;mostrarCaso();$('fichas').querySelector('button')?.focus();});
+mostrarCaso();
+</script>
+</body>
+</html>
